@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" style="--brand-500: #10b981; --brand-600: #0e9f6f; --brand-700: #0c895f; --brand-50: #e9f9f4; --brand-100: #cff1e6; --card-radius: 1rem;"><head>
+<script data-gemini-client-app-runtime="true" data-bard-client-injected="true">(function() {
+  // Rate limit: cap messages per 1000ms window to avoid freezing parent window on infinite log loops
+  var MAX_MESSAGES_PER_SEC = 100;
+  var windowStart = Date.now();
+  var sentCount = 0;
+  function postToParent(msg) {
+    var now = Date.now();
+    if (now - windowStart >= 1000) {
+      windowStart = now;
+      sentCount = 0;
+    }
+    if (sentCount >= MAX_MESSAGES_PER_SEC) {
+      return;
+    }
+    sentCount++;
+    window.parent.postMessage(msg, '*');
+  }
+
+  // 1. Console & Error Interception
+  var originalConsoleLog = console.log;
+  var originalConsoleWarn = console.warn;
+  var originalConsoleError = console.error;
+
+  function stringifyArg(arg) {
+    if (arg instanceof Error) {
+      return arg.message || String(arg);
+    }
+    if (typeof arg === 'object' && arg !== null) {
+      try {
+        return JSON.stringify(arg);
+      } catch (e) {
+        return '[Circular Object]';
+      }
+    }
+    return String(arg);
+  }
+
+  function stringifyArgs(args) {
+    var parts = [];
+    for (var i = 0; i < args.length; i++) {
+      parts.push(stringifyArg(args[i]));
+    }
+    return parts.join(' ');
+  }
+
+  function getErrorDetails(err) {
+    if (err instanceof Error) {
+      return {
+        message: err.message || String(err),
+        name: err.name || 'Error',
+        stack: err.stack || null
+      };
+    }
+    try {
+      return {
+        message: typeof err === 'string' ? err : JSON.stringify(err),
+        name: 'UnknownErrorType',
+        stack: null
+      };
+    } catch (e) {
+      return {
+        message: String(err),
+        name: 'UnknownErrorType',
+        stack: null
+      };
+    }
+  }
+
+  console.log = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var message = stringifyArgs(args);
+    postToParent({
+      type: 'log',
+      level: 'log',
+      message: message,
+      timestamp: Date.now()
+    });
+    if (originalConsoleLog) {
+      originalConsoleLog.apply(console, args);
+    }
+  };
+
+  console.warn = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var message = stringifyArgs(args);
+    postToParent({
+      type: 'log',
+      level: 'warn',
+      message: message,
+      timestamp: Date.now()
+    });
+    if (originalConsoleWarn) {
+      originalConsoleWarn.apply(console, args);
+    }
+  };
+
+  console.error = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var errArg = null;
+    for (var i = 0; i < args.length; i++) {
+      if (args[i] instanceof Error || (args[i] && typeof args[i] === 'object' && 'stack' in args[i])) {
+        errArg = args[i];
+        break;
+      }
+    }
+    var first = args[0];
+    var details = getErrorDetails(errArg || first);
+    var name = first instanceof Error ? getErrorDetails(first).name : 'ConsoleLoggedError';
+    var message = args.length > 1 ? stringifyArgs(args) : details.message;
+    postToParent({
+      type: 'error',
+      source: 'CONSOLE_ERROR',
+      message: message,
+      name: name,
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+    if (originalConsoleError) {
+      originalConsoleError.apply(console, args);
+    }
+  };
+
+  window.addEventListener('error', function(event) {
+    var details = event.error ? getErrorDetails(event.error) : {
+      message: event.message || 'Script error',
+      name: 'GlobalError',
+      stack: null
+    };
+    postToParent({
+      type: 'error',
+      source: 'global',
+      message: details.message,
+      name: details.name,
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function(event) {
+    var details = getErrorDetails(event.reason);
+    postToParent({
+      type: 'error',
+      source: 'unhandledrejection',
+      message: details.message || 'Unhandled Promise Rejection',
+      name: details.name || 'UnhandledRejection',
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+  });
+
+  // 2. Prevent Scroll Chaining
+(function() {
+  if (window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__) {
+    return;
+  }
+  window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__ = true;
+
+  var SCROLL_KEYS = {
+    'ArrowUp': 1, 'ArrowDown': 1, 'ArrowLeft': 1, 'ArrowRight': 1,
+    ' ': 1, 'Spacebar': 1, 'PageUp': 1, 'PageDown': 1, 'Home': 1, 'End': 1
+  };
+  var HORIZONTAL_KEYS = { 'ArrowLeft': 1, 'ArrowRight': 1 };
+  var SPACE_KEYS = { ' ': 1, 'Spacebar': 1 };
+  var INTERACTIVE_SPACE_SELECTOR =
+    "button, a, summary, [role='button'], [role='checkbox'], [role='tab'], [role='switch'], [role='menuitem'], [role='option'], [role='radio'], [role='slider']";
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    var tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+      tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  function isInteractiveSpaceTarget(target) {
+    if (!target) return false;
+    var tagName = target.tagName;
+    if (tagName === 'BUTTON' || tagName === 'A' || tagName === 'SUMMARY') {
+      return true;
+    }
+    return typeof target.closest === 'function' && Boolean(target.closest(INTERACTIVE_SPACE_SELECTOR));
+  }
+
+  function canScroll(node, horizontal) {
+    var overflows = horizontal ? node.scrollWidth > node.clientWidth
+                               : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    var style = window.getComputedStyle(node);
+    var overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  function hasScrollableAncestor(target, horizontal) {
+    var node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    var scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS[event.key]) return;
+    if (event.defaultPrevented) return;
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (isTextEntryTarget(event.target)) return;
+    if (SPACE_KEYS[event.key] && isInteractiveSpaceTarget(event.target)) return;
+
+    var horizontal = !!HORIZONTAL_KEYS[event.key];
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(event.target, horizontal)) return;
+
+    event.preventDefault();
+  }, { passive: false });
+})();
+})();</script>
+<script data-bard-client-injected="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  var SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+  var PROTOCOL_RELATIVE_RE = /^\/\/[^/\s\\]/;
+
+  function postBlocked(href) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'blockedRelativeNavigation',
+          href: typeof href === 'string' ? href.slice(0, 200) : ''
+        },
+        '*'
+      );
+    }
+  }
+
+  function parseHttpUrl(raw) {
+    try {
+      var parsed = new URL(raw);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed;
+      }
+    } catch (err) {}
+    return null;
+  }
+
+  // SafeContentFrame runs on protocol 'blob:' with origin 'https://<hash>.scf.usercontent.goog'
+  // (or on 'https:' under unsafeDocumentWrite), so compare origin regardless of loc.protocol.
+  function isSameSandboxOriginHttpUrl(parsed) {
+    var loc = window.location;
+    return Boolean(loc && loc.origin && loc.origin !== 'null' && parsed.origin === loc.origin);
+  }
+
+  function isSameDocumentHashUrl(parsed) {
+    var loc = window.location;
+    if (!loc || !parsed.hash) {
+      return false;
+    }
+    return (
+      parsed.protocol === loc.protocol &&
+      parsed.origin === loc.origin &&
+      parsed.pathname === loc.pathname &&
+      parsed.search === loc.search
+    );
+  }
+
+  // Action-less forms and href="" resolve to the current blob: URL (plus a query string for GET),
+  // which cannot be re-fetched and lands on an error page instead of reloading the preview.
+  function isCurrentBlobDocumentUrl(parsed) {
+    var loc = window.location;
+    if (!loc || loc.protocol !== 'blob:' || parsed.protocol !== 'blob:') {
+      return false;
+    }
+    var currentHref = typeof loc.href === 'string' ? loc.href : '';
+    return parsed.href.split(/[?#]/)[0] === currentHref.split(/[?#]/)[0];
+  }
+
+  function getExternalBaseUrl() {
+    var baseEl = document.querySelector('base[href]');
+    if (!baseEl) {
+      return null;
+    }
+    var rawBase = (baseEl.getAttribute('href') || '').trim();
+    if (!rawBase) {
+      return null;
+    }
+    var candidate = PROTOCOL_RELATIVE_RE.test(rawBase) ? 'https:' + rawBase : rawBase;
+    var parsed = parseHttpUrl(candidate);
+    if (!parsed || isSameSandboxOriginHttpUrl(parsed)) {
+      return null;
+    }
+    return parsed;
+  }
+
+  function getTargetElement(target) {
+    if (!target) {
+      return null;
+    }
+    return target.nodeType === 1 ? target : target.parentElement || null;
+  }
+
+  function isPrimaryUnmodifiedClick(event) {
+    return (
+      (typeof event.button !== 'number' || event.button === 0) &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    );
+  }
+
+  function openExternalUrl(url) {
+    if (typeof window.open === 'function') {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function handleExternalOrSameOriginHttp(event, rawHref, parsed, targetAttr, forceOpenInNewTab) {
+    if (isSameDocumentHashUrl(parsed)) {
+      return;
+    }
+    if (isSameSandboxOriginHttpUrl(parsed)) {
+      event.preventDefault();
+      postBlocked(rawHref);
+      return;
+    }
+    if ((forceOpenInNewTab || targetAttr !== '_blank') && isPrimaryUnmodifiedClick(event)) {
+      event.preventDefault();
+      openExternalUrl(parsed.href);
+    }
+  }
+
+  // Bubble phase on window so guest SPA routers and document click listeners that call
+  // event.preventDefault() run before this fallback intercepts the navigation.
+  window.addEventListener('click', function(event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    var element = getTargetElement(event.target);
+    if (!element || typeof element.closest !== 'function') {
+      return;
+    }
+    var anchor = element.closest('a[href], area[href]');
+    if (!anchor || anchor.hasAttribute('download')) {
+      return;
+    }
+    var rawHref = (anchor.getAttribute('href') || '').trim();
+    // Empty href="" is a cross-document navigation to the current document (or <base href>), so it
+    // falls through to the external-base / blocked handling below instead of returning early.
+    if (rawHref.charAt(0) === '#') {
+      return;
+    }
+    var targetAttr = (anchor.getAttribute('target') || '').trim().toLowerCase();
+    var isBlob = Boolean(window.location && window.location.protocol === 'blob:');
+
+    if (PROTOCOL_RELATIVE_RE.test(rawHref)) {
+      var protoUrl = parseHttpUrl('https:' + rawHref);
+      if (protoUrl) {
+        handleExternalOrSameOriginHttp(event, rawHref, protoUrl, targetAttr, isBlob);
+      }
+      return;
+    }
+
+    if (SCHEME_RE.test(rawHref)) {
+      var scheme = rawHref.slice(0, rawHref.indexOf(':') + 1).toLowerCase();
+      if (scheme === 'file:') {
+        event.preventDefault();
+        postBlocked(rawHref);
+        return;
+      }
+      if (scheme !== 'http:' && scheme !== 'https:') {
+        return;
+      }
+      var httpUrl = parseHttpUrl(rawHref);
+      if (httpUrl) {
+        handleExternalOrSameOriginHttp(event, rawHref, httpUrl, targetAttr, false);
+      }
+      return;
+    }
+
+    var externalBase = getExternalBaseUrl();
+    if (externalBase) {
+      try {
+        var resolvedExternal = new URL(rawHref, externalBase.href);
+        if (resolvedExternal.protocol === 'http:' || resolvedExternal.protocol === 'https:') {
+          if (targetAttr !== '_blank' && isPrimaryUnmodifiedClick(event)) {
+            event.preventDefault();
+            openExternalUrl(resolvedExternal.href);
+          }
+          return;
+        }
+      } catch (err) {}
+    }
+
+    event.preventDefault();
+    postBlocked(rawHref);
+  });
+
+  // Bubble-phase submit fallback so relative/same-origin/actionless <form> submissions are blocked
+  // on browsers without Navigation API and on target="_blank" forms while preserving SPA onSubmit
+  // handlers that call event.preventDefault() and in-document method="dialog" forms.
+  window.addEventListener('submit', function(event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    var element = getTargetElement(event.target);
+    if (!element) {
+      return;
+    }
+    var form =
+      element.tagName && element.tagName.toUpperCase() === 'FORM'
+        ? element
+        : typeof element.closest === 'function'
+          ? element.closest('form')
+          : null;
+    if (!form || typeof form.getAttribute !== 'function') {
+      return;
+    }
+    var submitter = event.submitter;
+    var hasSubmitterMethod = Boolean(
+      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formmethod')
+    );
+    var method = (
+      (hasSubmitterMethod ? submitter.getAttribute('formmethod') : form.getAttribute('method')) || ''
+    )
+      .trim()
+      .toLowerCase();
+    if (method === 'dialog') {
+      return;
+    }
+    var hasSubmitterAction = Boolean(
+      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formaction')
+    );
+    var rawAction = (
+      (hasSubmitterAction ? submitter.getAttribute('formaction') : form.getAttribute('action')) || ''
+    ).trim();
+
+    if (PROTOCOL_RELATIVE_RE.test(rawAction)) {
+      var protoActionUrl = parseHttpUrl('https:' + rawAction);
+      if (protoActionUrl && isSameSandboxOriginHttpUrl(protoActionUrl)) {
+        event.preventDefault();
+        postBlocked(rawAction);
+      }
+      return;
+    }
+
+    if (SCHEME_RE.test(rawAction)) {
+      var actionScheme = rawAction.slice(0, rawAction.indexOf(':') + 1).toLowerCase();
+      if (actionScheme === 'file:') {
+        event.preventDefault();
+        postBlocked(rawAction);
+        return;
+      }
+      if (actionScheme !== 'http:' && actionScheme !== 'https:') {
+        return;
+      }
+      var httpActionUrl = parseHttpUrl(rawAction);
+      if (httpActionUrl && isSameSandboxOriginHttpUrl(httpActionUrl)) {
+        event.preventDefault();
+        postBlocked(rawAction);
+      }
+      return;
+    }
+
+    var externalBase = getExternalBaseUrl();
+    if (externalBase) {
+      try {
+        var resolvedAction = new URL(rawAction, externalBase.href);
+        if (
+          (resolvedAction.protocol === 'http:' || resolvedAction.protocol === 'https:') &&
+          !isSameSandboxOriginHttpUrl(resolvedAction)
+        ) {
+          return;
+        }
+      } catch (err) {}
+    }
+
+    event.preventDefault();
+    postBlocked(rawAction);
+  });
+
+  // Defense-in-depth for cross-document relative navigations that bypass click/submit (for example
+  // programmatic form.submit() or clicks whose propagation was stopped without preventDefault).
+  if (window.navigation && typeof window.navigation.addEventListener === 'function') {
+    window.navigation.addEventListener('navigate', function(event) {
+      if (
+        event.defaultPrevented ||
+        !event.cancelable ||
+        event.hashChange ||
+        event.downloadRequest ||
+        event.navigationType === 'reload'
+      ) {
+        return;
+      }
+      var dest = event.destination;
+      if (!dest || dest.sameDocument) {
+        return;
+      }
+      var destUrl = typeof dest.url === 'string' ? dest.url.trim() : '';
+      var isBlockedDest = false;
+      if (!destUrl || destUrl === 'about:blank' || destUrl === 'about:blank#blocked') {
+        isBlockedDest = true;
+      } else {
+        try {
+          var parsedDest = new URL(destUrl);
+          if (
+            parsedDest.protocol === 'file:' ||
+            ((parsedDest.protocol === 'http:' || parsedDest.protocol === 'https:') &&
+              isSameSandboxOriginHttpUrl(parsedDest)) ||
+            isCurrentBlobDocumentUrl(parsedDest)
+          ) {
+            isBlockedDest = true;
+          }
+        } catch (err) {
+          isBlockedDest = true;
+        }
+      }
+      if (!isBlockedDest) {
+        return;
+      }
+      event.preventDefault();
+      var sourceEl = event.sourceElement;
+      var reportedHref = '';
+      if (sourceEl && typeof sourceEl.getAttribute === 'function') {
+        reportedHref = (
+          sourceEl.getAttribute('formaction') ||
+          sourceEl.getAttribute('href') ||
+          sourceEl.getAttribute('action') ||
+          ''
+        ).trim();
+        if (!reportedHref && sourceEl.form && typeof sourceEl.form.getAttribute === 'function') {
+          reportedHref = (sourceEl.form.getAttribute('action') || '').trim();
+        }
+      }
+      if (
+        !reportedHref &&
+        destUrl &&
+        destUrl.charAt(0) !== ':' &&
+        destUrl.indexOf('blob:') !== 0 &&
+        destUrl !== 'about:blank' &&
+        destUrl !== 'about:blank#blocked'
+      ) {
+        reportedHref = destUrl;
+      }
+      postBlocked(reportedHref);
+    });
+  }
+})();</script>
+<script data-bard-client-injected="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  var OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (var cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    var candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (var i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (err) {}
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0;
+  }
+
+  function hasTextSelection() {
+    var selection = typeof window.getSelection === 'function' ? window.getSelection() : null;
+    return Boolean(selection) && !selection.isCollapsed && String(selection.toString()).trim().length > 0;
+  }
+
+  function isPlainEscape(event) {
+    return event.key === 'Escape' &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+      !event.isComposing && !event.repeat && event.keyCode !== 229;
+  }
+
+  var blockedOnCapture = false;
+  window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      blockedOnCapture =
+        hasOpenOverlay() || isNonEmptySearchInput(event.target) || hasTextSelection();
+    }
+  }, { capture: true });
+
+  window.addEventListener('keydown', function(event) {
+    if (!isPlainEscape(event) || event.defaultPrevented || blockedOnCapture) {
+      return;
+    }
+    setTimeout(function() {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'escapeKey' }, '*');
+      }
+    }, 0);
+  });
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>סל חכם | רשימת קניות, מזווה ומתכונים</title>
+    <!-- גופן עברי מודרני ונקי -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&amp;family=Heebo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Assistant', 'Heebo', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: 'var(--brand-50)',
+                            100: 'var(--brand-100)',
+                            500: 'var(--brand-500)',
+                            600: 'var(--brand-600)',
+                            700: 'var(--brand-700)',
+                        },
+                        surface: '#F8F9FA'
+                    },
+                    boxShadow: {
+                        'card': '0 2px 10px -2px rgba(15, 23, 42, 0.04)',
+                        'card-selected': '0 4px 14px -2px rgba(16, 185, 129, 0.18)',
+                        'nav': '0 -4px 20px rgba(15, 23, 42, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --brand-500: #10b981;
+            --brand-600: #059669;
+            --brand-700: #047857;
+            --brand-50: #ecfdf5;
+            --brand-100: #d1fae5;
+            --card-radius: 1rem;
+        }
+
+        body {
+            background-color: #eef1f5;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Assistant', 'Heebo', system-ui, sans-serif;
+        }
+
+        .dynamic-card {
+            border-radius: var(--card-radius) !important;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .animate-pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Assistant, Heebo, system-ui, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.inset-x-3{left:0.75rem;right:0.75rem}.-left-2{left:-0.5rem}.-top-1\.5{top:-0.375rem}.bottom-0{bottom:0px}.bottom-32{bottom:8rem}.bottom-\[74px\]{bottom:74px}.left-1\/2{left:50%}.right-3{right:0.75rem}.top-0{top:0px}.top-1\/2{top:50%}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-3\.5{margin-top:0.875rem}.mt-auto{margin-top:auto}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[17px\]{height:17px}.h-full{height:100%}.h-24{height:6rem}.h-6{height:1.5rem}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-10{width:2.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.w-6{width:1.5rem}.min-w-\[17px\]{min-width:17px}.min-w-0{min-width:0px}.min-w-\[16px\]{min-width:16px}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-brand-100{border-color:var(--brand-100)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/60{border-color:rgb(226 232 240 / 0.6)}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-\[\#E5E7EB\]{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-brand-500{border-color:var(--brand-500)}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-t-brand-500{border-top-color:var(--brand-500)}.bg-\[\#0F172A\]{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-\[\#10B981\]{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-\[\#2563EB\]{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-\[\#7C3AED\]{--tw-bg-opacity:1;background-color:rgb(124 58 237 / var(--tw-bg-opacity, 1))}.bg-\[\#EA580C\]{--tw-bg-opacity:1;background-color:rgb(234 88 12 / var(--tw-bg-opacity, 1))}.bg-\[\#F8F9FA\]{--tw-bg-opacity:1;background-color:rgb(248 249 250 / var(--tw-bg-opacity, 1))}.bg-\[\#eef1f5\]{--tw-bg-opacity:1;background-color:rgb(238 241 245 / var(--tw-bg-opacity, 1))}.bg-brand-50{background-color:var(--brand-50)}.bg-brand-500{background-color:var(--brand-500)}.bg-brand-600{background-color:var(--brand-600)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/40{background-color:rgb(15 23 42 / 0.4)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.object-contain{object-fit:contain}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-8{padding:2rem}.p-1{padding:0.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-3\.5{padding-bottom:0.875rem}.pb-4{padding-bottom:1rem}.pb-44{padding-bottom:11rem}.pl-3{padding-left:0.75rem}.pr-9{padding-right:2.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3\.5{padding-top:0.875rem}.pt-5{padding-top:1.25rem}.pt-0\.5{padding-top:0.125rem}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[13px\]{font-size:13px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-brand-500{color:var(--brand-500)}.text-brand-600{color:var(--brand-600)}.text-brand-700{color:var(--brand-700)}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-card{--tw-shadow:0 2px 10px -2px rgba(15, 23, 42, 0.04);--tw-shadow-colored:0 2px 10px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-card-selected{--tw-shadow:0 4px 14px -2px rgba(16, 185, 129, 0.18);--tw-shadow-colored:0 4px 14px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-nav{--tw-shadow:0 -4px 20px rgba(15, 23, 42, 0.06);--tw-shadow-colored:0 -4px 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-transparent{--tw-ring-color:transparent}.ring-slate-900{--tw-ring-opacity:1;--tw-ring-color:rgb(15 23 42 / var(--tw-ring-opacity, 1))}.ring-offset-2{--tw-ring-offset-width:2px}.backdrop-blur-lg{--tw-backdrop-blur:blur(16px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.duration-200{transition-duration:200ms}.ease-out{transition-timing-function:cubic-bezier(0, 0, 0.2, 1)}.placeholder\:text-slate-400::placeholder{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.hover\:bg-brand-700:hover{background-color:var(--brand-700)}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50\/80:hover{background-color:rgb(248 250 252 / 0.8)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-rose-400:hover{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:opacity-75:hover{opacity:0.75}.focus\:border-brand-500:focus{border-color:var(--brand-500)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-brand-500:focus{--tw-ring-color:var(--brand-500)}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:bottom-\[68px\]{bottom:68px}.sm\:my-4{margin-top:1rem;margin-bottom:1rem}.sm\:max-h-\[900px\]{max-height:900px}.sm\:min-h-\[844px\]{min-height:844px}.sm\:items-center{align-items:center}.sm\:rounded-\[2\.4rem\]{border-radius:2.4rem}.sm\:border{border-width:1px}.sm\:border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.sm\:pb-3{padding-bottom:0.75rem}}</style></head>
+<body class="bg-[#eef1f5] text-slate-900 min-h-screen flex justify-center">
+
+    <!-- מסגרת מובייל נקייה מותאמת ל-iPhone -->
+    <div class="w-full max-w-md bg-[#F8F9FA] min-h-screen flex flex-col relative shadow-2xl sm:my-4 sm:rounded-[2.4rem] sm:border sm:border-slate-200/90 sm:min-h-[844px] sm:max-h-[900px] overflow-hidden">
+
+        <!-- כותרת עליונה דינמית -->
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-5 pt-5 pb-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-extrabold tracking-tight text-slate-900">עיצוב וייצוא</h1>
+                    <p id="page-subtitle" class="text-xs font-medium text-slate-500 mt-0.5">התאמה אישית, גיבוי וייצוא קובץ עצמאי</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- כפתור תזכורת קנייה (מוצג במסך רשימת קניות) -->
+                    <button id="reminder-btn" type="button" class="hidden flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 transition-all active:scale-95">
+                        <svg class="w-3.5 h-3.5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="reminder-label" class="text-[11px] font-bold text-slate-700">חמישי 18:00</span>
+                    </button>
+                    <!-- אינדיקטור שמירה ב-IndexedDB -->
+                    <span id="db-status-badge" title="שמירה קבועה ב-IndexedDB פעילה" class="flex items-center gap-1 bg-brand-50 text-brand-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-brand-100"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span><span>שמור</span></span>
+                </div>
+            </div>
+
+            <!-- פס התקדמות (מוצג במסך רשימת קניות) -->
+            <div id="progress-wrapper" class="hidden mt-3.5">
+                <div class="flex justify-between text-[11px] font-semibold mb-1.5">
+                    <span id="progress-text" class="text-slate-500">0 מתוך 3 פריטים נאספו</span>
+                    <span id="progress-percent" class="text-brand-600 font-bold">0%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-brand-500 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- תוכן ראשי מתגלגל -->
+        <main class="flex-1 overflow-y-auto px-3.5 pt-3.5 pb-44 no-scrollbar">
+
+            <!-- ================================= -->
+            <!-- מסך 1: רשימת הקניות הפעילה לסופר -->
+            <!-- ================================= -->
+            <section id="tab-list" class="hidden space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wide">לפי סדר מדפים</span>
+                    <button id="clear-collected-btn" type="button" class="hidden text-xs font-bold text-rose-500 hover:text-rose-600 active:scale-95 transition-all">
+                        נקה פריטים שנאספו
+                    </button>
+                </div>
+                <div id="shopping-list-container" class="space-y-4"></div>
+            </section>
+
+            <!-- ================================= -->
+            <!-- מסך 2: מזווה / קטלוג בהשראת משנת יוסף -->
+            <!-- ================================= -->
+            <section id="tab-pantry" class="space-y-3.5 hidden">
+                <!-- שורת חיפוש מהיר + כפתור מוצר חדש -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input id="pantry-search" type="text" placeholder="חיפוש מוצר..." class="w-full bg-white border border-slate-200 rounded-2xl pr-9 pl-3 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                    </div>
+                    <button id="open-add-pantry-modal" type="button" class="shrink-0 h-9 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span>חדש</span>
+                    </button>
+                </div>
+
+                <!-- שורת סינון אופקית לפי קטגוריות -->
+                <div id="pantry-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+
+                <!-- גריד כרטיסי מוצרים מרווחים (2 או 3 עמודות לפי בחירה) -->
+                <div id="pantry-grid" class="grid gap-2.5 grid-cols-2"></div>
+            </section>
+
+            <!-- ================================= -->
+            <!-- מסך 3: מתכונים וחישוב חסרים עם AI -->
+            <!-- ================================= -->
+            <section id="tab-recipes" class="hidden space-y-4">
+                <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label for="recipe-input" class="text-sm font-bold text-slate-800">הדבק מתכון לניתוח חכם</label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="fillSampleRecipe('shakshuka')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">שקשוקה</button>
+                            <button type="button" onclick="fillSampleRecipe('chicken')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">עוף ופתיתים</button>
+                            <button type="button" onclick="fillSampleRecipe('pasta')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">פסטה</button>
+                        </div>
+                    </div>
+
+                    <textarea id="recipe-input" rows="4" placeholder="לדוגמה: שקשוקה: עגבניות, ביצים, בצל, פלפל חריף, רסק עגבניות, שמן זית..." class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl p-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 resize-none transition-all placeholder:text-slate-400"></textarea>
+
+                    <div class="flex items-center justify-between bg-[#F8F9FA] rounded-2xl px-3.5 py-2.5 border border-slate-200/60">
+                        <div>
+                            <div class="text-xs font-bold text-slate-700">מספר סועדים</div>
+                            <div class="text-[11px] text-slate-400">הכמויות יחושבו אוטומטית</div>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white rounded-xl px-1.5 py-1 shadow-sm border border-slate-200/70">
+                            <button type="button" id="servings-minus" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600 active:scale-90">−</button>
+                            <span id="servings-count" class="text-sm font-extrabold text-slate-900 w-5 text-center">4</span>
+                            <button type="button" id="servings-plus" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600 active:scale-90">+</button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="analyze-recipe-btn" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>נתח מתכון עם AI</span>
+                    </button>
+                </div>
+
+                <div id="ai-loading" class="hidden bg-white dynamic-card p-8 shadow-card border border-slate-200/80 text-center space-y-3">
+                    <div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-100 border-t-brand-500 animate-spin"></div>
+                    <p class="text-sm font-bold text-slate-800 animate-pulse-soft">מצליב מצרכים מול המזווה שלך...</p>
+                    <p class="text-xs text-slate-400">מחשב כמויות ועלות משוערת לפי מספר הסועדים</p>
+                </div>
+
+                <div id="ai-results" class="hidden space-y-4 animate-fade-up">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <h3 class="text-xs font-bold text-slate-500">חסר להכנה</h3>
+                            <span id="ai-recipe-badge" class="text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full"></span>
+                        </div>
+                        <div id="ai-missing-list" class="space-y-2"></div>
+                    </div>
+
+                    <div id="ai-owned-wrapper" class="bg-white/90 rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
+                        <h3 class="text-xs font-bold text-slate-400">יש כבר בבית (לא יתווסף לרשימה)</h3>
+                        <p id="ai-owned-list" class="text-xs font-medium text-slate-500 leading-relaxed"></p>
+                    </div>
+
+                    <button type="button" id="add-missing-to-list-btn" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-sm shadow-card-selected transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span>הוסף את כל החסרים לרשימה</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================================= -->
+            <!-- מסך 4: עיצוב, גיבוי וייצוא האפליקציה -->
+            <!-- ================================= -->
+            <section id="tab-settings" class="space-y-4 animate-fade-up">
+                <!-- התאמה אישית של העיצוב -->
+                <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-slate-900">התאמה אישית ועיצוב</h2>
+                        <span class="text-[10px] font-bold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">חל מיידית</span>
+                    </div>
+
+                    <!-- שם האפליקציה -->
+                    <div>
+                        <label for="setting-app-title" class="text-xs font-bold text-slate-500 block mb-1.5">שם האפליקציה</label>
+                        <input id="setting-app-title" type="text" placeholder="סל חכם" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    </div>
+
+                    <!-- צבע מותג ראשי -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-2">צבע ראשי</label>
+                        <div class="flex items-center gap-2.5 flex-wrap" id="theme-swatches">
+                            <button type="button" data-color="#10B981" class="w-9 h-9 rounded-full bg-[#10B981] ring-2 ring-offset-2 transition-all active:scale-90 ring-slate-900" title="אמרלד"></button>
+                            <button type="button" data-color="#0F172A" class="w-9 h-9 rounded-full bg-[#0F172A] ring-2 ring-offset-2 ring-transparent transition-all active:scale-90" title="כחול כהה"></button>
+                            <button type="button" data-color="#2563EB" class="w-9 h-9 rounded-full bg-[#2563EB] ring-2 ring-offset-2 ring-transparent transition-all active:scale-90" title="כחול רויאל"></button>
+                            <button type="button" data-color="#EA580C" class="w-9 h-9 rounded-full bg-[#EA580C] ring-2 ring-offset-2 ring-transparent transition-all active:scale-90" title="כתום חם"></button>
+                            <button type="button" data-color="#7C3AED" class="w-9 h-9 rounded-full bg-[#7C3AED] ring-2 ring-offset-2 ring-transparent transition-all active:scale-90" title="סגול"></button>
+                            <label class="w-9 h-9 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center cursor-pointer overflow-hidden relative" title="צבע מותאם אישית">
+                                <input id="setting-custom-color" type="color" value="#10b981" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                                <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- עיגול פינות כרטיסים -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-2">סגנון פינות כרטיסים</label>
+                        <div class="grid grid-cols-3 gap-2" id="radius-selector">
+                            <button type="button" data-radius="0.4rem" class="py-2 rounded-xl border text-xs font-bold transition-all bg-[#F8F9FA] text-slate-600 border-slate-200">חד</button>
+                            <button type="button" data-radius="1rem" class="py-2 rounded-xl border text-xs font-bold transition-all bg-slate-900 text-white border-slate-900">רך</button>
+                            <button type="button" data-radius="1.6rem" class="py-2 rounded-xl border text-xs font-bold transition-all bg-[#F8F9FA] text-slate-600 border-slate-200">עגול</button>
+                        </div>
+                    </div>
+
+                    <!-- מספר עמודות במזווה -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-2">עמודות במזווה</label>
+                        <div class="grid grid-cols-2 gap-2" id="columns-selector">
+                            <button type="button" data-cols="2" class="py-2 rounded-xl border text-xs font-bold transition-all bg-slate-900 text-white border-slate-900">2 עמודות (מרווח)</button>
+                            <button type="button" data-cols="3" class="py-2 rounded-xl border text-xs font-bold transition-all bg-[#F8F9FA] text-slate-600 border-slate-200">3 עמודות (דחוס)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ייצוא וגיבוי קבוע -->
+                <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">גיבוי וייצוא האפליקציה</h2>
+                        <p class="text-[11px] font-medium text-slate-500 mt-0.5">התמונות שהעלית נשמרות קבוע ב-IndexedDB ומוכלות בכל ייצוא.</p>
+                    </div>
+
+                    <!-- ייצוא כאפליקציה עצמאית HTML -->
+                    <button id="export-html-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-xs shadow-card-selected transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>ייצא כאפליקציה עצמאית (HTML עם כל התמונות)</span>
+                    </button>
+
+                    <!-- ייצוא JSON וייבוא JSON -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="export-json-btn" type="button" class="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span>ייצוא גיבוי JSON</span>
+                        </button>
+
+                        <label for="import-json-input" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            <span>ייבוא גיבוי JSON</span>
+                        </label>
+                        <input id="import-json-input" type="file" accept=".json,application/json" class="hidden">
+                    </div>
+
+                    <div id="storage-stats" class="text-[11px] font-semibold text-slate-400 text-center pt-1">44 מוצרים • 0 תמונות מותאמות אישית שמורות ב-IndexedDB</div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- סרגל השוואת מחירים חי (צף מעל הניווט התחתון) -->
+        <div id="price-compare-bar" class="absolute bottom-[74px] sm:bottom-[68px] inset-x-3 z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg px-3 py-2.5 hidden">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold text-slate-500">השוואת עלות סל משוערת (נותר לאסוף)</span>
+                <span id="cheapest-store-badge" class="text-[10px] font-extrabold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">הכי זול: אושר עד</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center" id="store-totals-grid">
+                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-[#F8F9FA] border-slate-100 text-slate-700">
+                        <div class="text-[10px] font-bold opacity-80">יש חסד</div>
+                        <div class="text-xs font-extrabold">₪18.6</div>
+                    </div>
+                
+                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-brand-50 border-brand-200 text-brand-800">
+                        <div class="text-[10px] font-bold opacity-80">אושר עד</div>
+                        <div class="text-xs font-extrabold">₪17.7</div>
+                    </div>
+                
+                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-[#F8F9FA] border-slate-100 text-slate-700">
+                        <div class="text-[10px] font-bold opacity-80">רמי לוי</div>
+                        <div class="text-xs font-extrabold">₪18.6</div>
+                    </div>
+                </div>
+        </div>
+
+        <!-- ניווט תחתון קבוע (4 לשוניות) -->
+        <nav class="absolute bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/80 shadow-nav px-2 pt-2 pb-4 sm:pb-3">
+            <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-tab="list" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-2xl transition-all text-slate-400">
+                    <div class="relative">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        <span id="nav-list-badge" class="absolute -top-1.5 -left-2 min-w-[17px] h-[17px] px-1 bg-brand-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white">3</span>
+                    </div>
+                    <span class="text-[10px] font-bold">רשימה</span>
+                </button>
+
+                <button type="button" data-tab="pantry" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-2xl transition-all text-slate-400">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                    </svg>
+                    <span class="text-[10px] font-bold">מזווה</span>
+                </button>
+
+                <button type="button" data-tab="recipes" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-2xl transition-all text-slate-400">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span class="text-[10px] font-bold">מתכונים</span>
+                </button>
+
+                <button type="button" data-tab="settings" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-2xl transition-all text-brand-600">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span class="text-[10px] font-bold">עיצוב וייצוא</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- מודל הגדרת תזכורת קנייה -->
+        <div id="reminder-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-4 animate-fade-up">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">תזכורת קנייה חכמה</h3>
+                    <button type="button" onclick="closeModal('reminder-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">יום</label>
+                        <select id="reminder-day" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ראשון">יום ראשון</option>
+                            <option value="שני">יום שני</option>
+                            <option value="שלישי">יום שלישי</option>
+                            <option value="רביעי">יום רביעי</option>
+                            <option value="חמישי">יום חמישי</option>
+                            <option value="שישי">יום שישי</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">שעה</label>
+                        <input id="reminder-time" type="time" value="18:00" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <button type="button" id="save-reminder-btn" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition-all">שמור תזכורת</button>
+            </div>
+        </div>
+
+        <!-- מודל עריכת מחיר ידנית -->
+        <div id="edit-price-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+            <form id="edit-price-form" class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-4 animate-fade-up">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">עריכת מחיר משוער</h3>
+                        <p id="edit-price-product-name" class="text-xs font-semibold text-slate-500"></p>
+                    </div>
+                    <button type="button" onclick="closeModal('edit-price-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500 block mb-1">יש חסד (₪)</label>
+                        <input id="price-yesh" type="number" step="0.1" min="0" required="" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500 block mb-1">אושר עד (₪)</label>
+                        <input id="price-osher" type="number" step="0.1" min="0" required="" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-slate-500 block mb-1">רמי לוי (₪)</label>
+                        <input id="price-rami" type="number" step="0.1" min="0" required="" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-95 transition-all">שמור מחירים</button>
+            </form>
+        </div>
+
+        <!-- מודל הוספת מוצר חדש למזווה -->
+        <div id="add-pantry-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+            <form id="add-pantry-form" class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-4 animate-fade-up">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">הוספת מוצר חדש</h3>
+                    <button type="button" onclick="closeModal('add-pantry-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">שם המוצר</label>
+                        <input id="new-pantry-name" type="text" required="" placeholder="למשל: אבוקדו" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">תיאור אריזה / משקל</label>
+                        <input id="new-pantry-desc" type="text" placeholder="למשל: רשת כ-1 ק״ג" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 block mb-1">קטגוריה</label>
+                            <select id="new-pantry-category" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option value="produce">ירקות ופירות</option>
+                                <option value="dairy">חלבי ומקרר</option>
+                                <option value="meat">בשר ודגים</option>
+                                <option value="pantry">מזווה ואפייה</option>
+                                <option value="coffee">קפה ותה</option>
+                                <option value="drinks">שתייה</option>
+                                <option value="snacks">חטיפים ומתוקים</option>
+                                <option value="cleaning">ניקיון</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 block mb-1">מחיר משוער (₪)</label>
+                            <input id="new-pantry-price" type="number" step="0.1" min="0" value="10.0" required="" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-500 block mb-1">תמונת מוצר (אופציונלי)</label>
+                        <label for="new-pantry-photo" class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-300 bg-[#F8F9FA] hover:bg-slate-100 text-xs font-bold text-slate-600 cursor-pointer transition-colors">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span id="new-pantry-photo-label">בחר תמונה מהגלריה</span>
+                        </label>
+                        <input id="new-pantry-photo" type="file" accept="image/*" class="hidden">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-95 transition-all">הוסף למזווה</button>
+            </form>
+        </div>
+
+        <!-- קלט קובץ נסתר להעלאת תמונה מהגלריה לכרטיס מוצר קיים -->
+        <input id="card-photo-upload-input" type="file" accept="image/*" class="hidden">
+
+        <!-- חיווי Toast -->
+        <div id="toast" class="fixed bottom-32 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 translate-y-2 whitespace-nowrap"></div>
+    </div>
+
+    <!-- מקום להטמעת מצב האפליקציה בעת ייצוא HTML עצמאי -->
+    <script id="embedded-state-script">
+        // מצב מוטמע לייצוא עצמאי — מתמלא אוטומטית בעת ייצוא לאפליקציה עצמאית
+        </script>
+
+    <script>
+        // =========================================
+        // קטגוריות ורשתות שיווק
+        // =========================================
+        let CATEGORIES = [
+            { id: 'all',      label: 'הכל' },
+            { id: 'produce',  label: 'ירקות ופירות' },
+            { id: 'dairy',    label: 'חלבי ומקרר' },
+            { id: 'meat',     label: 'בשר ודגים' },
+            { id: 'pantry',   label: 'מזווה ואפייה' },
+            { id: 'coffee',   label: 'קפה ותה' },
+            { id: 'drinks',   label: 'שתייה' },
+            { id: 'snacks',   label: 'חטיפים ומתוקים' },
+            { id: 'cleaning', label: 'ניקיון' }
+        ];
+
+        let STORES = [
+            { id: 'yesh',  name: 'יש חסד' },
+            { id: 'osher', name: 'אושר עד' },
+            { id: 'rami',  name: 'רמי לוי' }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            appTitle: 'סל חכם',
+            primaryColor: '#10b981',
+            cardRadius: '1rem',
+            gridCols: 2
+        };
+
+        // תמונת SVG וקטורית נקייה וניטרלית על רקע לבן כשאין עדיין תמונה מותאמת
+        function makeStudioPlaceholder(label, bgTint = '#F8FAFC', accent = '#64748B') {
+            const safeLabel = String(label || '').replace(/[<>&'"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+                <rect width="240" height="200" fill="#FFFFFF"/>
+                <circle cx="120" cy="88" r="46" fill="${bgTint}" stroke="#E2E8F0" stroke-width="2"/>
+                <path d="M104 82h32l-4 28h-24l-4-28z" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M112 82v-6a8 8 0 0116 0v6" fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="120" y="160" text-anchor="middle" font-family="Assistant, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569">${safeLabel}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function mk(id, name, category, desc, unitPriceLabel, yesh, osher, rami, missing = false) {
+            const catColors = {
+                produce:  ['#ECFDF5', '#10B981'],
+                dairy:    ['#EFF6FF', '#3B82F6'],
+                meat:     ['#FEF2F2', '#EF4444'],
+                pantry:   ['#FFFBEB', '#F59E0B'],
+                coffee:   ['#F5F3FF', '#7C3AED'],
+                drinks:   ['#F0F9FF', '#0EA5E9'],
+                snacks:   ['#FDF2F8', '#EC4899'],
+                cleaning: ['#F1F5F9', '#475569']
+            };
+            const [tint, accent] = catColors[category] || ['#F8FAFC', '#64748B'];
+            return {
+                id, name, category, desc, unitPriceLabel,
+                image: makeStudioPlaceholder(name, tint, accent),
+                hasCustomImage: false,
+                prices: { yesh, osher, rami },
+                qty: 1,
+                favorite: false,
+                outOfStock: false,
+                missing
+            };
+        }
+
+        // הקטלוג הבסיסי נטען מ-data/products.json (ראו loadInitialState)
+
+        // =========================================
+        // IndexedDB (SmartCartDB) לאחסון קבוע של תמונות ונתונים
+        // =========================================
+        const DB_NAME = 'SmartCartDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'appState';
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB אינו נתמך'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function dbGet(key) {
+            try {
+                const db = await openDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch {
+                return null;
+            }
+        }
+
+        async function dbSet(key, value) {
+            try {
+                const db = await openDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const req = tx.objectStore(STORE_NAME).put(value, key);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+                return true;
+            } catch (err) {
+                console.error('שגיאה בשמירה ל-IndexedDB:', err);
+                return false;
+            }
+        }
+
+        // דחיסת תמונה אוטומטית דרך Canvas (עד 480px, איכות 0.78) לשמירה מהירה וקלה
+        function compressImageFile(file, maxSize = 480, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('קריאת הקובץ נכשלה'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('טעינת התמונה נכשלה'));
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > height && width > maxSize) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        } else if (height >= width && height > maxSize) {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, width, height);
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =========================================
+        // ניהול מצב האפליקציה (State)
+        // =========================================
+        let pantry = [];
+        let BASE_PRODUCTS = [];
+        let shoppingList = [];
+        let reminder = { day: 'חמישי', time: '18:00' };
+        let settings = { ...DEFAULT_SETTINGS };
+
+        let activeTab = 'pantry';
+        let activePantryCategory = 'all';
+        let pantrySearchQuery = '';
+        let servings = 4;
+        let lastAiAnalysis = null;
+        let editingPriceProductId = null;
+        let uploadingPhotoProductId = null;
+        let newProductPhotoBase64 = null;
+
+        // =========================================
+        // קטלוג בסיס (data/products.json) + עריכות מקומיות (IndexedDB)
+        // =========================================
+        const PRODUCT_FIELDS = ['name', 'category', 'desc', 'unitPriceLabel', 'image', 'hasCustomImage', 'qty', 'favorite', 'outOfStock', 'missing'];
+
+        function hydrateBaseProduct(p) {
+            const prices = p.prices || {};
+            return {
+                id: p.id,
+                name: p.name,
+                category: p.category,
+                desc: p.desc || '',
+                unitPriceLabel: p.unitPriceLabel || 'ליח׳',
+                image: p.image || makeStudioPlaceholder(p.name),
+                hasCustomImage: Boolean(p.hasCustomImage),
+                prices: { yesh: prices.yesh || 0, osher: prices.osher || 0, rami: prices.rami || 0 },
+                qty: p.qty || 1,
+                favorite: Boolean(p.favorite),
+                outOfStock: Boolean(p.outOfStock),
+                missing: Boolean(p.missing)
+            };
+        }
+
+        // מחשב את ההבדל בין הקטלוג הבסיסי למצב הנוכחי: שינויים, תוספות ומחיקות
+        function computeEdits(baseProducts, currentPantry) {
+            const baseById = new Map(baseProducts.map(p => [p.id, p]));
+            const currentIds = new Set(currentPantry.map(p => p.id));
+            const overrides = {};
+            const added = [];
+            for (const item of currentPantry) {
+                const base = baseById.get(item.id);
+                if (!base) { added.push({ ...item }); continue; }
+                const diff = {};
+                for (const f of PRODUCT_FIELDS) {
+                    if (item[f] !== base[f]) diff[f] = item[f];
+                }
+                const bp = base.prices || {}, ip = item.prices || {};
+                if (bp.yesh !== ip.yesh || bp.osher !== ip.osher || bp.rami !== ip.rami) {
+                    diff.prices = { ...ip };
+                }
+                if (Object.keys(diff).length) overrides[item.id] = diff;
+            }
+            const deleted = baseProducts.filter(p => !currentIds.has(p.id)).map(p => p.id);
+            return { overrides, added, deleted };
+        }
+
+        // מחיל עריכות מקומיות מעל הקטלוג הבסיסי
+        function applyEdits(baseProducts, edits) {
+            if (!edits) return baseProducts.map(p => ({ ...p, prices: { ...p.prices } }));
+            const deleted = new Set(edits.deleted || []);
+            const overrides = edits.overrides || {};
+            const merged = baseProducts
+                .filter(p => !deleted.has(p.id))
+                .map(p => {
+                    const o = overrides[p.id];
+                    return o ? { ...p, ...o, prices: { ...p.prices, ...(o.prices || {}) } } : { ...p, prices: { ...p.prices } };
+                });
+            const added = (edits.added || []).map(p => ({ ...p, prices: { ...(p.prices || {}) } }));
+            return [...added, ...merged];
+        }
+
+        function applyCatalog(catalog) {
+            if (Array.isArray(catalog.categories) && catalog.categories.length) CATEGORIES = catalog.categories;
+            if (Array.isArray(catalog.stores) && catalog.stores.length) STORES = catalog.stores;
+            BASE_PRODUCTS = catalog.products.map(hydrateBaseProduct);
+        }
+
+        async function loadInitialState() {
+            // 1) טעינת הקטלוג הבסיסי מ-data/products.json (תמיד טרי, בלי מטמון)
+            let catalog = null;
+            try {
+                const res = await fetch('./data/products.json', { cache: 'no-store' });
+                if (res.ok) catalog = await res.json();
+            } catch (e) { /* אין חיבור או קובץ מקומי — עוברים לגיבויים */ }
+
+            if (catalog && Array.isArray(catalog.products)) {
+                applyCatalog(catalog);
+                await dbSet('base_catalog', catalog);
+            } else {
+                const cached = await dbGet('base_catalog');
+                if (cached && Array.isArray(cached.products)) {
+                    applyCatalog(cached);
+                } else if (window.__INITIAL_STATE__ && Array.isArray(window.__INITIAL_STATE__.pantry)) {
+                    // אפליקציה עצמאית מיוצאת: הקטלוג המוטמע משמש כבסיס
+                    BASE_PRODUCTS = window.__INITIAL_STATE__.pantry.map(hydrateBaseProduct);
+                }
+            }
+
+            // 2) טעינת עריכות מקומיות מ-IndexedDB והחלתן מעל הבסיס
+            const saved = await dbGet('main_state');
+            let edits = null;
+            if (saved && saved.edits) {
+                edits = saved.edits;
+            } else if (saved && Array.isArray(saved.pantry)) {
+                // מיגרציה מהפורמט הישן (מצב מלא) לפורמט עריכות
+                edits = computeEdits(BASE_PRODUCTS, saved.pantry);
+            }
+            pantry = applyEdits(BASE_PRODUCTS, edits);
+
+            const embedded = window.__INITIAL_STATE__;
+            if (saved && Array.isArray(saved.shoppingList)) {
+                shoppingList = saved.shoppingList;
+            } else if (!saved && embedded && Array.isArray(embedded.shoppingList)) {
+                shoppingList = embedded.shoppingList;
+            } else {
+                shoppingList = buildInitialListFromPantry(pantry);
+            }
+            reminder = (saved && saved.reminder) || (embedded && embedded.reminder) || { day: 'חמישי', time: '18:00' };
+            settings = { ...DEFAULT_SETTINGS, ...((saved && saved.settings) || (embedded && embedded.settings) || {}) };
+
+            if (!BASE_PRODUCTS.length) {
+                showToast('לא ניתן לטעון את רשימת המוצרים — בדקו חיבור לאינטרנט ורעננו');
+            }
+
+            await saveState();
+            applyDesignSettings();
+            syncSettingsUI();
+            switchTab('pantry');
+        }
+
+        async function saveState() {
+            const edits = computeEdits(BASE_PRODUCTS, pantry);
+            const ok = await dbSet('main_state', { edits, shoppingList, reminder, settings });
+            const badge = document.getElementById('db-status-badge');
+            if (badge) {
+                badge.innerHTML = ok
+                    ? `<span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span><span>שמור</span>`
+                    : `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>זמני</span>`;
+            }
+            updateStorageStats();
+        }
+
+        function buildInitialListFromPantry(pantryItems) {
+            return pantryItems
+                .filter(p => p.missing)
+                .map(p => ({
+                    id: 'item_' + p.id,
+                    pantryId: p.id,
+                    name: p.name,
+                    category: p.category,
+                    qty: p.qty || 1,
+                    qtyText: `${p.qty || 1} × ${p.desc || 'יח׳'}`,
+                    recipeTag: null,
+                    collected: false
+                }));
+        }
+
+        function getAvgPrice(prices) {
+            if (!prices) return 0;
+            return ((prices.yesh + prices.osher + prices.rami) / 3);
+        }
+
+        // =========================================
+        // עיצוב דינמי (CSS Variables)
+        // =========================================
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            if (clean.length !== 6) return { r: 16, g: 185, b: 129 };
+            return {
+                r: parseInt(clean.slice(0, 2), 16),
+                g: parseInt(clean.slice(2, 4), 16),
+                b: parseInt(clean.slice(4, 6), 16)
+            };
+        }
+
+        function shadeColor(hex, percent) {
+            const { r, g, b } = hexToRgb(hex);
+            const t = percent < 0 ? 0 : 255;
+            const p = Math.abs(percent);
+            const R = Math.round((t - r) * p) + r;
+            const G = Math.round((t - g) * p) + g;
+            const B = Math.round((t - b) * p) + b;
+            return `#${(0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1)}`;
+        }
+
+        function applyDesignSettings() {
+            const root = document.documentElement;
+            const base = settings.primaryColor || '#10b981';
+            root.style.setProperty('--brand-500', base);
+            root.style.setProperty('--brand-600', shadeColor(base, -0.14));
+            root.style.setProperty('--brand-700', shadeColor(base, -0.26));
+            root.style.setProperty('--brand-50', shadeColor(base, 0.91));
+            root.style.setProperty('--brand-100', shadeColor(base, 0.80));
+            root.style.setProperty('--card-radius', settings.cardRadius || '1rem');
+            document.title = `${settings.appTitle || 'סל חכם'} | רשימת קניות, מזווה ומתכונים`;
+        }
+
+        function syncSettingsUI() {
+            const titleInput = document.getElementById('setting-app-title');
+            if (titleInput) titleInput.value = settings.appTitle || 'סל חכם';
+
+            const colorInput = document.getElementById('setting-custom-color');
+            if (colorInput) colorInput.value = settings.primaryColor || '#10b981';
+
+            document.querySelectorAll('#theme-swatches button[data-color]').forEach(btn => {
+                const isActive = btn.dataset.color.toLowerCase() === (settings.primaryColor || '').toLowerCase();
+                btn.classList.toggle('ring-slate-900', isActive);
+                btn.classList.toggle('ring-transparent', !isActive);
+            });
+
+            document.querySelectorAll('#radius-selector button[data-radius]').forEach(btn => {
+                const isActive = btn.dataset.radius === settings.cardRadius;
+                btn.classList.toggle('bg-slate-900', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-slate-900', isActive);
+                btn.classList.toggle('bg-[#F8F9FA]', !isActive);
+                btn.classList.toggle('text-slate-600', !isActive);
+                btn.classList.toggle('border-slate-200', !isActive);
+            });
+
+            document.querySelectorAll('#columns-selector button[data-cols]').forEach(btn => {
+                const isActive = Number(btn.dataset.cols) === Number(settings.gridCols);
+                btn.classList.toggle('bg-slate-900', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border-slate-900', isActive);
+                btn.classList.toggle('bg-[#F8F9FA]', !isActive);
+                btn.classList.toggle('text-slate-600', !isActive);
+                btn.classList.toggle('border-slate-200', !isActive);
+            });
+
+            updateStorageStats();
+        }
+
+        function updateStorageStats() {
+            const el = document.getElementById('storage-stats');
+            if (!el) return;
+            const customPhotos = pantry.filter(p => p.hasCustomImage || (p.image && p.image.startsWith('data:image/jpeg'))).length;
+            el.textContent = `${pantry.length} מוצרים • ${customPhotos} תמונות מותאמות אישית שמורות ב-IndexedDB`;
+        }
+
+        // =========================================
+        // UI כללי (Toast, מודלים, טאבים)
+        // =========================================
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+            }, 2400);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            ['list', 'pantry', 'recipes', 'settings'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+            });
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.classList.toggle('text-brand-600', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+            });
+
+            const title = document.getElementById('page-title');
+            const sub = document.getElementById('page-subtitle');
+            const progress = document.getElementById('progress-wrapper');
+            const reminderBtn = document.getElementById('reminder-btn');
+            const compareBar = document.getElementById('price-compare-bar');
+
+            const appName = settings.appTitle || 'סל חכם';
+
+            if (tab === 'list') {
+                title.textContent = 'רשימת קניות';
+                sub.textContent = `${appName} • מסודר לפי מדפים`;
+                progress.classList.remove('hidden');
+                reminderBtn.classList.remove('hidden');
+                compareBar.classList.remove('hidden');
+            } else if (tab === 'pantry') {
+                title.textContent = appName;
+                sub.textContent = `${pantry.length} מוצרים • לחץ להוספה מהירה לסל`;
+                progress.classList.add('hidden');
+                reminderBtn.classList.add('hidden');
+                compareBar.classList.remove('hidden');
+            } else if (tab === 'recipes') {
+                title.textContent = 'מתכונים AI';
+                sub.textContent = 'הדבק מתכון וקבל רק את מה שחסר';
+                progress.classList.add('hidden');
+                reminderBtn.classList.add('hidden');
+                compareBar.classList.add('hidden');
+            } else {
+                title.textContent = 'עיצוב וייצוא';
+                sub.textContent = 'התאמה אישית, גיבוי וייצוא קובץ עצמאי';
+                progress.classList.add('hidden');
+                reminderBtn.classList.add('hidden');
+                compareBar.classList.add('hidden');
+                syncSettingsUI();
+            }
+
+            renderAll();
+        }
+
+        // =========================================
+        // מסך 1: רשימת קניות + השוואת מחירים
+        // =========================================
+        function renderShoppingList() {
+            const container = document.getElementById('shopping-list-container');
+            const clearBtn = document.getElementById('clear-collected-btn');
+            const badge = document.getElementById('nav-list-badge');
+
+            const total = shoppingList.length;
+            const collectedCount = shoppingList.filter(i => i.collected).length;
+            const remainingCount = total - collectedCount;
+            const percent = total === 0 ? 0 : Math.round((collectedCount / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${collectedCount} מתוך ${total} פריטים נאספו`;
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('reminder-label').textContent = `${reminder.day} ${reminder.time}`;
+
+            if (remainingCount > 0) {
+                badge.textContent = remainingCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            clearBtn.classList.toggle('hidden', collectedCount === 0);
+            renderPriceCompareBar();
+
+            if (total === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dynamic-card p-8 text-center shadow-card border border-slate-200/80 mt-4">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-sm font-extrabold text-slate-800">הרשימה ריקה כרגע</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">הוסף מוצרים מהמזווה או נתח מתכון עם AI.</p>
+                        <button type="button" onclick="switchTab('pantry')" class="px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold active:scale-95 transition-all">עבור למזווה</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const activeItems = shoppingList.filter(i => !i.collected);
+            const doneItems = shoppingList.filter(i => i.collected);
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                if (cat.id === 'all') return;
+                const group = activeItems.filter(i => i.category === cat.id);
+                if (group.length === 0) return;
+
+                const section = document.createElement('div');
+                section.className = 'space-y-2';
+                section.innerHTML = `<h3 class="text-[11px] font-bold text-slate-400 px-1">${cat.label}</h3>`;
+
+                const listCard = document.createElement('div');
+                listCard.className = 'bg-white dynamic-card shadow-card border border-slate-200/80 divide-y divide-slate-100 overflow-hidden';
+
+                group.forEach(item => listCard.appendChild(createListRow(item)));
+                section.appendChild(listCard);
+                container.appendChild(section);
+            });
+
+            if (doneItems.length > 0) {
+                const doneSection = document.createElement('div');
+                doneSection.className = 'space-y-2 pt-2';
+                doneSection.innerHTML = `<h3 class="text-[11px] font-bold text-brand-600 px-1">נאספו בעגלה (${doneItems.length})</h3>`;
+
+                const doneCard = document.createElement('div');
+                doneCard.className = 'bg-white/60 dynamic-card border border-slate-200/60 divide-y divide-slate-100 overflow-hidden opacity-75';
+
+                doneItems.forEach(item => doneCard.appendChild(createListRow(item)));
+                doneSection.appendChild(doneCard);
+                container.appendChild(doneSection);
+            }
+        }
+
+        function createListRow(item) {
+            const pItem = pantry.find(p => p.id === item.pantryId);
+            const itemQty = item.qty || 1;
+            const avgPrice = pItem ? (getAvgPrice(pItem.prices) * itemQty).toFixed(1) : null;
+
+            const row = document.createElement('div');
+            row.className = 'w-full flex items-center justify-between gap-2 px-4 py-3 text-right hover:bg-slate-50/80 transition-colors cursor-pointer';
+            row.addEventListener('click', () => {
+                item.collected = !item.collected;
+                saveState();
+                renderShoppingList();
+            });
+
+            row.innerHTML = `
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                        item.collected ? 'bg-brand-500 border-brand-500 text-white' : 'border-slate-300 bg-white'
+                    }">
+                        ${item.collected ? `<svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>` : ''}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-sm font-bold truncate ${item.collected ? 'line-through text-slate-400' : 'text-slate-800'}">${item.name}</span>
+                            ${item.recipeTag ? `<span class="text-[10px] font-bold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">${item.recipeTag}</span>` : ''}
+                        </div>
+                        ${avgPrice ? `<div class="text-[11px] font-semibold text-slate-400 mt-0.5">כ-₪${avgPrice}</div>` : ''}
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#F8F9FA] rounded-xl px-1.5 py-1 border border-slate-200/70 shrink-0" onclick="event.stopPropagation()">
+                    <button type="button" data-list-minus="${item.id}" class="w-6 h-6 rounded-lg hover:bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">−</button>
+                    <span class="text-xs font-extrabold text-slate-800 min-w-[16px] text-center">${itemQty}</span>
+                    <button type="button" data-list-plus="${item.id}" class="w-6 h-6 rounded-lg hover:bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">+</button>
+                </div>
+            `;
+
+            row.querySelector(`[data-list-minus="${item.id}"]`).addEventListener('click', () => {
+                if ((item.qty || 1) > 1) {
+                    item.qty = (item.qty || 1) - 1;
+                    saveState();
+                    renderShoppingList();
+                } else {
+                    shoppingList = shoppingList.filter(i => i.id !== item.id);
+                    if (pItem && !item.recipeTag) pItem.missing = false;
+                    saveState();
+                    renderAll();
+                }
+            });
+
+            row.querySelector(`[data-list-plus="${item.id}"]`).addEventListener('click', () => {
+                item.qty = (item.qty || 1) + 1;
+                saveState();
+                renderShoppingList();
+            });
+
+            return row;
+        }
+
+        function renderPriceCompareBar() {
+            const activeItems = shoppingList.filter(i => !i.collected);
+            const totals = { yesh: 0, osher: 0, rami: 0 };
+
+            activeItems.forEach(item => {
+                const pItem = pantry.find(p => p.id === item.pantryId);
+                const qty = item.qty || 1;
+                if (pItem && pItem.prices) {
+                    totals.yesh += Number(pItem.prices.yesh || 0) * qty;
+                    totals.osher += Number(pItem.prices.osher || 0) * qty;
+                    totals.rami += Number(pItem.prices.rami || 0) * qty;
+                }
+            });
+
+            const minVal = Math.min(totals.yesh, totals.osher, totals.rami);
+            const cheapest = STORES.find(s => totals[s.id] === minVal);
+            const badgeEl = document.getElementById('cheapest-store-badge');
+            badgeEl.textContent = activeItems.length > 0 ? `הכי זול: ${cheapest.name}` : 'הסל ריק';
+
+            const grid = document.getElementById('store-totals-grid');
+            grid.innerHTML = STORES.map(s => {
+                const isBest = activeItems.length > 0 && totals[s.id] === minVal;
+                return `
+                    <div class="rounded-xl px-2 py-1.5 border transition-all ${
+                        isBest ? 'bg-brand-50 border-brand-200 text-brand-800' : 'bg-[#F8F9FA] border-slate-100 text-slate-700'
+                    }">
+                        <div class="text-[10px] font-bold opacity-80">${s.name}</div>
+                        <div class="text-xs font-extrabold">₪${totals[s.id].toFixed(1)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================
+        // מסך 2: מזווה בהשראת משנת יוסף
+        // =========================================
+        function renderPantry() {
+            const filtersEl = document.getElementById('pantry-filters');
+            filtersEl.innerHTML = '';
+            CATEGORIES.forEach(cat => {
+                const active = activePantryCategory === cat.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95 ${
+                    active ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                }`;
+                btn.textContent = cat.label;
+                btn.addEventListener('click', () => {
+                    activePantryCategory = cat.id;
+                    renderPantry();
+                });
+                filtersEl.appendChild(btn);
+            });
+
+            const grid = document.getElementById('pantry-grid');
+            const isThreeCols = Number(settings.gridCols) === 3;
+            grid.className = `grid gap-2.5 ${isThreeCols ? 'grid-cols-3' : 'grid-cols-2'}`;
+            grid.innerHTML = '';
+
+            let visible = activePantryCategory === 'all'
+                ? pantry
+                : pantry.filter(p => p.category === activePantryCategory);
+
+            if (pantrySearchQuery.trim()) {
+                const q = pantrySearchQuery.trim();
+                visible = visible.filter(p => p.name.includes(q) || (p.desc && p.desc.includes(q)));
+            }
+
+            if (visible.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white dynamic-card p-6 text-center text-xs font-semibold text-slate-400 border border-slate-200">לא נמצאו מוצרים תואמים לחיפוש.</div>`;
+                return;
+            }
+
+            visible.forEach(item => {
+                const minP = Math.min(item.prices.yesh, item.prices.osher, item.prices.rami).toFixed(1);
+                const maxP = Math.max(item.prices.yesh, item.prices.osher, item.prices.rami).toFixed(1);
+                const avgP = getAvgPrice(item.prices).toFixed(1);
+                const inList = shoppingList.some(i => i.pantryId === item.id && !i.recipeTag);
+                const cardQty = item.qty || 1;
+
+                const card = document.createElement('div');
+                card.className = `relative bg-white dynamic-card ${isThreeCols ? 'p-2' : 'p-3'} text-right transition-all duration-200 flex flex-col border ${
+                    inList
+                        ? 'border-brand-500 ring-1 ring-brand-500/30 shadow-card-selected'
+                        : 'border-[#E5E7EB] shadow-card'
+                } ${item.outOfStock ? 'opacity-60' : ''}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <button type="button" data-fav="${item.id}" title="מועדפים"
+                            class="w-6 h-6 rounded-full flex items-center justify-center transition-all active:scale-90 ${
+                                item.favorite ? 'text-rose-500 bg-rose-50' : 'text-slate-300 hover:text-rose-400 hover:bg-slate-50'
+                            }">
+                            <svg class="w-3.5 h-3.5" fill="${item.favorite ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                        <button type="button" data-upload-photo="${item.id}" title="העלה/החלף תמונה (נשמר קבוע)"
+                            class="w-6 h-6 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-all active:scale-90">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="relative w-full ${isThreeCols ? 'h-16' : 'h-24'} rounded-xl bg-white p-1 flex items-center justify-center mb-1.5 overflow-hidden">
+                        <img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-contain bg-white">
+                    </div>
+
+                    <div class="space-y-0.5 mb-2">
+                        <h3 class="${isThreeCols ? 'text-[11px]' : 'text-[13px]'} font-extrabold text-slate-900 leading-tight truncate">${item.name}</h3>
+                        <p class="${isThreeCols ? 'text-[9px]' : 'text-[11px]'} font-medium text-slate-500 truncate">${item.desc || 'יחידה'}</p>
+                        <button type="button" data-edit-price="${item.id}" class="text-right pt-0.5 hover:opacity-75 transition-opacity">
+                            <span class="${isThreeCols ? 'text-[11px]' : 'text-[13px]'} font-extrabold text-slate-900">₪${minP === maxP ? minP : `${minP}-${maxP}`}</span>
+                            ${isThreeCols ? '' : `<span class="block text-[10px] font-medium text-slate-400">(כ-₪${avgP} ${item.unitPriceLabel || 'ליח׳'})</span>`}
+                        </button>
+                    </div>
+
+                    <div class="mt-auto flex items-center gap-1">
+                        ${isThreeCols ? '' : `
+                        <div class="flex items-center justify-between bg-[#F8F9FA] border border-slate-200/80 rounded-xl px-1 h-8 shrink-0">
+                            <button type="button" data-qty-minus="${item.id}" class="w-5 h-6 flex items-center justify-center text-xs font-bold text-slate-600 active:scale-90">−</button>
+                            <span class="text-xs font-extrabold text-slate-800 w-4 text-center">${cardQty}</span>
+                            <button type="button" data-qty-plus="${item.id}" class="w-5 h-6 flex items-center justify-center text-xs font-bold text-slate-600 active:scale-90">+</button>
+                        </div>`}
+                        <button type="button" data-add-btn="${item.id}"
+                            class="flex-1 ${isThreeCols ? 'h-7 text-[10px]' : 'h-8 text-[11px]'} rounded-xl font-extrabold transition-all active:scale-95 flex items-center justify-center ${
+                                inList ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-900 hover:bg-slate-800 text-white'
+                            }">
+                            ${inList ? 'נוסף ✓' : 'הוסף'}
+                        </button>
+                    </div>
+                `;
+
+                card.querySelector(`[data-fav="${item.id}"]`).addEventListener('click', () => {
+                    item.favorite = !item.favorite;
+                    saveState();
+                    renderPantry();
+                });
+
+                card.querySelector(`[data-upload-photo="${item.id}"]`).addEventListener('click', () => {
+                    uploadingPhotoProductId = item.id;
+                    document.getElementById('card-photo-upload-input').click();
+                });
+
+                card.querySelector(`[data-edit-price="${item.id}"]`).addEventListener('click', () => {
+                    openEditPriceModal(item.id);
+                });
+
+                const minusBtn = card.querySelector(`[data-qty-minus="${item.id}"]`);
+                if (minusBtn) {
+                    minusBtn.addEventListener('click', () => {
+                        if ((item.qty || 1) > 1) {
+                            item.qty = (item.qty || 1) - 1;
+                            const listItem = shoppingList.find(i => i.pantryId === item.id && !i.recipeTag);
+                            if (listItem) listItem.qty = item.qty;
+                            saveState();
+                            renderAll();
+                        }
+                    });
+                }
+
+                const plusBtn = card.querySelector(`[data-qty-plus="${item.id}"]`);
+                if (plusBtn) {
+                    plusBtn.addEventListener('click', () => {
+                        item.qty = (item.qty || 1) + 1;
+                        const listItem = shoppingList.find(i => i.pantryId === item.id && !i.recipeTag);
+                        if (listItem) listItem.qty = item.qty;
+                        saveState();
+                        renderAll();
+                    });
+                }
+
+                card.querySelector(`[data-add-btn="${item.id}"]`).addEventListener('click', () => {
+                    togglePantryItem(item.id);
+                });
+
+                grid.appendChild(card);
+            });
+        }
+
+        // העלאת תמונה מהגלריה + דחיסה אוטומטית + שמירה ל-IndexedDB
+        document.getElementById('card-photo-upload-input').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !uploadingPhotoProductId) return;
+
+            try {
+                const compressed = await compressImageFile(file, 480, 0.78);
+                const item = pantry.find(p => p.id === uploadingPhotoProductId);
+                if (item) {
+                    item.image = compressed;
+                    item.hasCustomImage = true;
+                    await saveState();
+                    renderAll();
+                    showToast(`התמונה של "${item.name}" נדחסה ונשמרה קבוע!`);
+                }
+            } catch {
+                showToast('שגיאה בעיבוד התמונה, נסה תמונה אחרת');
+            } finally {
+                e.target.value = '';
+                uploadingPhotoProductId = null;
+            }
+        });
+
+        function togglePantryItem(id) {
+            const item = pantry.find(p => p.id === id);
+            if (!item) return;
+
+            const existingIdx = shoppingList.findIndex(i => i.pantryId === item.id && !i.recipeTag);
+            if (existingIdx === -1) {
+                item.missing = true;
+                shoppingList.unshift({
+                    id: 'item_' + Date.now(),
+                    pantryId: item.id,
+                    name: item.name,
+                    category: item.category,
+                    qty: item.qty || 1,
+                    qtyText: `${item.qty || 1} × ${item.desc || 'יח׳'}`,
+                    recipeTag: null,
+                    collected: false
+                });
+                showToast(`"${item.name}" נוסף לרשימת הקניות`);
+            } else {
+                item.missing = false;
+                shoppingList.splice(existingIdx, 1);
+                showToast(`"${item.name}" הוסר מהרשימה`);
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function openEditPriceModal(id) {
+            const item = pantry.find(p => p.id === id);
+            if (!item) return;
+            editingPriceProductId = id;
+            document.getElementById('edit-price-product-name').textContent = item.name;
+            document.getElementById('price-yesh').value = item.prices.yesh;
+            document.getElementById('price-osher').value = item.prices.osher;
+            document.getElementById('price-rami').value = item.prices.rami;
+            document.getElementById('edit-price-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('edit-price-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const item = pantry.find(p => p.id === editingPriceProductId);
+            if (!item) return;
+
+            item.prices = {
+                yesh: parseFloat(document.getElementById('price-yesh').value) || 0,
+                osher: parseFloat(document.getElementById('price-osher').value) || 0,
+                rami: parseFloat(document.getElementById('price-rami').value) || 0
+            };
+
+            saveState();
+            closeModal('edit-price-modal');
+            showToast(`מחירים עודכנו עבור "${item.name}"`);
+            renderAll();
+        });
+
+        document.getElementById('pantry-search').addEventListener('input', (e) => {
+            pantrySearchQuery = e.target.value;
+            renderPantry();
+        });
+
+        // =========================================
+        // מסך 3: סימולציית AI לניתוח מתכון
+        // =========================================
+        const SAMPLE_RECIPES = {
+            shakshuka: 'שקשוקה: עגבניות, ביצים, בצל, פלפל חריף, רסק עגבניות, שמן זית',
+            chicken: 'עוף ופתיתים: חזה עוף חבד, פתיתים, גזר, בצל, תפו״א אדום, שמן קנולה',
+            pasta: 'פסטה ברוטב עגבניות: פסטה, רסק עגבניות, בצל, שמן זית, עגבניות'
+        };
+
+        function fillSampleRecipe(type) {
+            document.getElementById('recipe-input').value = SAMPLE_RECIPES[type];
+        }
+
+        document.getElementById('servings-minus').addEventListener('click', () => {
+            if (servings > 1) {
+                servings--;
+                document.getElementById('servings-count').textContent = servings;
+            }
+        });
+
+        document.getElementById('servings-plus').addEventListener('click', () => {
+            if (servings < 20) {
+                servings++;
+                document.getElementById('servings-count').textContent = servings;
+            }
+        });
+
+        document.getElementById('analyze-recipe-btn').addEventListener('click', () => {
+            const text = document.getElementById('recipe-input').value.trim();
+            if (!text) {
+                showToast('הדבק מתכון או בחר דוגמה למעלה');
+                return;
+            }
+
+            const loading = document.getElementById('ai-loading');
+            const results = document.getElementById('ai-results');
+            results.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                lastAiAnalysis = runAiRecipeAnalysis(text, servings);
+                renderAiResults(lastAiAnalysis);
+                results.classList.remove('hidden');
+            }, 750);
+        });
+
+        function runAiRecipeAnalysis(text, peopleCount) {
+            let recipeName = 'מתכון אישי';
+            if (text.includes(':')) recipeName = text.split(':')[0].trim().slice(0, 22);
+
+            const matched = pantry.filter(p => text.includes(p.name));
+            const ingredients = matched.length > 0
+                ? matched
+                : pantry.filter(p => ['עגבניות', 'ביצים', 'בצל', 'שמן זית'].includes(p.name));
+
+            const stapleNames = ['שמן זית', 'שמן קנולה', 'קמח', 'סודה לשתייה', 'אורז'];
+            const owned = [];
+            const missing = [];
+
+            ingredients.forEach(item => {
+                if (stapleNames.includes(item.name) && !item.missing) {
+                    owned.push(item.name);
+                } else {
+                    missing.push({
+                        pantryId: item.id,
+                        name: item.name,
+                        category: item.category,
+                        image: item.image,
+                        qty: Math.max(1, Math.ceil(peopleCount / 4)),
+                        qtyText: `${Math.max(1, Math.ceil(peopleCount / 4))} × ${item.desc || 'יח׳'}`
+                    });
+                }
+            });
+
+            return { recipeName, owned, missing };
+        }
+
+        function renderAiResults(analysis) {
+            document.getElementById('ai-recipe-badge').textContent = `${analysis.recipeName} • ${servings} סועדים`;
+            const missingList = document.getElementById('ai-missing-list');
+            missingList.innerHTML = '';
+
+            if (analysis.missing.length === 0) {
+                missingList.innerHTML = `<div class="bg-white dynamic-card p-4 text-xs font-semibold text-brand-700 text-center border border-brand-100">יש לך את כל המצרכים בבית!</div>`;
+            } else {
+                analysis.missing.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white dynamic-card p-2.5 shadow-card border border-slate-200/80 flex items-center justify-between gap-3';
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-100 overflow-hidden shrink-0">
+                                <img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain bg-white">
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold text-slate-900">${item.name}</div>
+                                <div class="text-xs font-semibold text-brand-600">${item.qtyText}</div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-1 rounded-full">חסר</span>
+                    `;
+                    missingList.appendChild(card);
+                });
+            }
+
+            const ownedWrapper = document.getElementById('ai-owned-wrapper');
+            if (analysis.owned.length > 0) {
+                ownedWrapper.classList.remove('hidden');
+                document.getElementById('ai-owned-list').textContent = analysis.owned.join(', ');
+            } else {
+                ownedWrapper.classList.add('hidden');
+            }
+
+            document.getElementById('add-missing-to-list-btn').classList.toggle('hidden', analysis.missing.length === 0);
+        }
+
+        document.getElementById('add-missing-to-list-btn').addEventListener('click', () => {
+            if (!lastAiAnalysis) return;
+            lastAiAnalysis.missing.forEach(item => {
+                shoppingList.unshift({
+                    id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    pantryId: item.pantryId,
+                    name: item.name,
+                    category: item.category,
+                    qty: item.qty || 1,
+                    qtyText: item.qtyText,
+                    recipeTag: lastAiAnalysis.recipeName,
+                    collected: false
+                });
+            });
+            saveState();
+            showToast(`נוספו ${lastAiAnalysis.missing.length} מצרכים עבור ${lastAiAnalysis.recipeName}`);
+            switchTab('list');
+        });
+
+        // =========================================
+        // מסך 4: אירועי עיצוב, גיבוי וייצוא
+        // =========================================
+        document.getElementById('setting-app-title').addEventListener('input', (e) => {
+            settings.appTitle = e.target.value.trim() || 'סל חכם';
+            applyDesignSettings();
+            saveState();
+        });
+
+        document.querySelectorAll('#theme-swatches button[data-color]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                settings.primaryColor = btn.dataset.color;
+                applyDesignSettings();
+                syncSettingsUI();
+                saveState();
+                showToast('צבע האפליקציה עודכן!');
+            });
+        });
+
+        document.getElementById('setting-custom-color').addEventListener('input', (e) => {
+            settings.primaryColor = e.target.value;
+            applyDesignSettings();
+            syncSettingsUI();
+            saveState();
+        });
+
+        document.querySelectorAll('#radius-selector button[data-radius]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                settings.cardRadius = btn.dataset.radius;
+                applyDesignSettings();
+                syncSettingsUI();
+                saveState();
+            });
+        });
+
+        document.querySelectorAll('#columns-selector button[data-cols]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                settings.gridCols = Number(btn.dataset.cols);
+                syncSettingsUI();
+                saveState();
+                renderPantry();
+                showToast(`הגריד עודכן ל-${settings.gridCols} עמודות`);
+            });
+        });
+
+        function triggerDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // 1. ייצוא גיבוי מלא (JSON)
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                settings,
+                reminder,
+                pantry,
+                shoppingList
+            };
+            triggerDownload('smart-cart-backup.json', JSON.stringify(payload, null, 2), 'application/json');
+            showToast('קובץ גיבוי JSON ירד בהצלחה!');
+        });
+
+        // 2. ייבוא גיבוי (JSON)
+        document.getElementById('import-json-input').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (!Array.isArray(data.pantry)) throw new Error('פורמט לא תקין');
+                    pantry = data.pantry;
+                    shoppingList = Array.isArray(data.shoppingList) ? data.shoppingList : [];
+                    reminder = data.reminder || { day: 'חמישי', time: '18:00' };
+                    settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
+                    applyDesignSettings();
+                    syncSettingsUI();
+                    await saveState();
+                    renderAll();
+                    showToast('הגיבוי שוחזר ונשמר קבוע בהצלחה!');
+                } catch {
+                    showToast('קובץ הגיבוי אינו תקין');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // 3. ייצוא כאפליקציה עצמאית (HTML) עם כל התמונות והעיצוב מוטמעים בפנים
+        document.getElementById('export-html-btn').addEventListener('click', () => {
+            const stateJson = JSON.stringify({
+                settings,
+                reminder,
+                pantry,
+                shoppingList
+            }).replace(/<\/script>/gi, '<\\/script>');
+
+            const cloneDoc = document.documentElement.cloneNode(true);
+            const embeddedScript = cloneDoc.querySelector('#embedded-state-script');
+            if (embeddedScript) {
+                embeddedScript.textContent = `\nwindow.__INITIAL_STATE__ = ${stateJson};\n`;
+            }
+
+            const htmlOutput = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+            triggerDownload('my-smart-cart.html', htmlOutput, 'text/html;charset=utf-8');
+            showToast('האפליקציה העצמאית (my-smart-cart.html) יוצאה!');
+        });
+
+        // =========================================
+        // אירועים נוספים (ניווט, ניקוי, תזכורת, הוספת מוצר)
+        // =========================================
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('clear-collected-btn').addEventListener('click', () => {
+            const count = shoppingList.filter(i => i.collected).length;
+            shoppingList = shoppingList.filter(i => !i.collected);
+            saveState();
+            showToast(`נוקו ${count} פריטים שנאספו`);
+            renderShoppingList();
+        });
+
+        document.getElementById('reminder-btn').addEventListener('click', () => {
+            document.getElementById('reminder-day').value = reminder.day;
+            document.getElementById('reminder-time').value = reminder.time;
+            document.getElementById('reminder-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('save-reminder-btn').addEventListener('click', () => {
+            reminder.day = document.getElementById('reminder-day').value;
+            reminder.time = document.getElementById('reminder-time').value;
+            saveState();
+            closeModal('reminder-modal');
+            renderShoppingList();
+            showToast(`תזכורת עודכנה ליום ${reminder.day} ב-${reminder.time}`);
+        });
+
+        document.getElementById('open-add-pantry-modal').addEventListener('click', () => {
+            newProductPhotoBase64 = null;
+            document.getElementById('new-pantry-photo-label').textContent = 'בחר תמונה מהגלריה';
+            document.getElementById('add-pantry-modal').classList.remove('hidden');
+            document.getElementById('new-pantry-name').focus();
+        });
+
+        document.getElementById('new-pantry-photo').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                newProductPhotoBase64 = await compressImageFile(file, 480, 0.78);
+                document.getElementById('new-pantry-photo-label').textContent = 'תמונה נדחסה ונבחרה בהצלחה ✓';
+            } catch {
+                showToast('שגיאה בטעינת התמונה');
+            }
+        });
+
+        document.getElementById('add-pantry-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('new-pantry-name').value.trim();
+            const desc = document.getElementById('new-pantry-desc').value.trim() || 'יחידה';
+            const category = document.getElementById('new-pantry-category').value;
+            const basePrice = parseFloat(document.getElementById('new-pantry-price').value) || 10.0;
+            if (!name) return;
+
+            pantry.unshift({
+                id: 'p_' + Date.now(),
+                name,
+                category,
+                desc,
+                unitPriceLabel: 'ליח׳',
+                image: newProductPhotoBase64 || makeStudioPlaceholder(name),
+                hasCustomImage: Boolean(newProductPhotoBase64),
+                prices: {
+                    yesh: +(basePrice * 1.02).toFixed(1),
+                    osher: +(basePrice * 0.96).toFixed(1),
+                    rami: +(basePrice).toFixed(1)
+                },
+                qty: 1,
+                favorite: false,
+                outOfStock: false,
+                missing: false
+            });
+
+            newProductPhotoBase64 = null;
+            await saveState();
+            document.getElementById('add-pantry-form').reset();
+            closeModal('add-pantry-modal');
+            showToast(`"${name}" נוסף למזווה ונשמר קבוע`);
+            renderPantry();
+        });
+
+        function renderAll() {
+            renderShoppingList();
+            renderPantry();
+        }
+
+        // אם תמונת מוצר לא נטענת (למשל קובץ חסר) — חזרה לתמונת מציין מקום
+        document.addEventListener('error', (e) => {
+            const t = e.target;
+            if (t && t.tagName === 'IMG' && !String(t.src).startsWith('data:')) {
+                t.src = makeStudioPlaceholder(t.alt || '');
+            }
+        }, true);
+
+        // הפעלה ראשונית: קטלוג מ-data/products.json, עריכות מקומיות מ-IndexedDB
+        loadInitialState();
+    </script>
+
+</body></html>

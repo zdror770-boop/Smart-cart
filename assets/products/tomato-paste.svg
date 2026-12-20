@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+                <rect width="240" height="200" fill="#FFFFFF"/>
+                <circle cx="120" cy="88" r="46" fill="#FFFBEB" stroke="#E2E8F0" stroke-width="2"/>
+                <path d="M104 82h32l-4 28h-24l-4-28z" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M112 82v-6a8 8 0 0116 0v6" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="120" y="160" text-anchor="middle" font-family="Assistant, Arial, sans-serif" font-size="14" font-weight="700" fill="#475569">רסק עגבניות</text>
+            </svg>
