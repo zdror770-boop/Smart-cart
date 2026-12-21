@@ -965,21 +965,51 @@
         <!-- תוכן ראשי מתגלגל -->
         <main class="flex-1 overflow-y-auto px-3.5 pt-3.5 pb-44 no-scrollbar">
 
+
+            <!-- ================================= -->
+            <!-- מסך בית: דשבורד -->
+            <!-- ================================= -->
+            <section id="tab-home" class="space-y-4 animate-fade-up">
+                <div class="ks-hero">
+                    <div class="ks-hero-imgwrap"><img src="assets/cart-full.png" alt="עגלת קל-סל"></div>
+                    <div class="ks-hero-text">
+                        <div class="ks-hero-title" id="home-greeting">שלום</div>
+                        <div class="ks-hero-slogan">מה חסר בבית היום?</div>
+                    </div>
+                    <div class="ks-hero-actions">
+                        <button type="button" id="missing-open-btn" class="ks-btn-primary">חסר לי מוצר</button>
+                        <button type="button" onclick="switchTab('list')" class="ks-btn-ghost">לרשימת הקניות</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="switchTab('list')" class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 text-right active:scale-[0.98] transition-all">
+                        <div class="text-[11px] font-bold text-slate-400">רשימת קניות</div>
+                        <div id="home-list-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                        <div id="home-list-total" class="text-[11px] font-bold text-brand-600 mt-0.5">הרשימה ריקה</div>
+                    </button>
+                    <button type="button" onclick="switchTab('pantry')" class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 text-right active:scale-[0.98] transition-all">
+                        <div class="text-[11px] font-bold text-slate-400">מזווה</div>
+                        <div id="home-pantry-count" class="text-2xl font-extrabold text-slate-900 mt-1">44</div>
+                        <div class="text-[11px] font-bold text-brand-600 mt-0.5">מוצרים להוספה מהירה</div>
+                    </button>
+                    <button type="button" onclick="switchTab('recipes')" class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 text-right active:scale-[0.98] transition-all">
+                        <div class="text-[11px] font-bold text-slate-400">מתכונים AI</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">מה מבשלים?</div>
+                        <div class="text-[11px] font-bold text-brand-600 mt-0.5">הדבק מתכון — נחשב מה חסר</div>
+                    </button>
+                    <button type="button" onclick="document.getElementById('missing-open-btn').click()" class="bg-[#071E4A] dynamic-card p-4 shadow-card text-right active:scale-[0.98] transition-all">
+                        <div class="text-[11px] font-bold text-[#AEF5C6]">דיווח מהיר</div>
+                        <div class="text-2xl font-extrabold text-white mt-1">חסר לי</div>
+                        <div class="text-[11px] font-bold text-[#AEF5C6] mt-0.5">ישר לרשימת הקניות</div>
+                    </button>
+                </div>
+            </section>
+
             <!-- ================================= -->
             <!-- מסך 1: רשימת הקניות הפעילה לסופר -->
             <!-- ================================= -->
             <section id="tab-list" class="hidden space-y-4">
-                <div class="ks-hero">
-                    <div class="ks-hero-imgwrap"><img src="assets/cart-full.png" alt="עגלת קל-סל"></div>
-                    <div class="ks-hero-text">
-                        <div class="ks-hero-title">קל-סל</div>
-                        <div class="ks-hero-slogan">קונים חכם, מוציאים פחות.</div>
-                    </div>
-                    <div class="ks-hero-actions">
-                        <button type="button" onclick="switchTab('pantry')" class="ks-btn-primary">+ הוספת מוצרים</button>
-                        <button type="button" onclick="switchTab('settings')" class="ks-btn-ghost">ייבוא רשימה קודמת</button>
-                    </div>
-                </div>
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[11px] font-bold text-slate-400 tracking-wide">לפי סדר מדפים</span>
                     <button id="clear-collected-btn" type="button" class="hidden text-xs font-bold text-rose-500 hover:text-rose-600 active:scale-95 transition-all">
@@ -987,6 +1017,30 @@
                     </button>
                 </div>
                 <div id="shopping-list-container" class="space-y-4"></div>
+                <!-- סכום הקנייה המשוער — בסוף הרשימה -->
+        <div id="price-compare-bar" class="bg-white border border-slate-200 rounded-2xl shadow-card px-3 py-2.5 mt-2 hidden">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold text-slate-500">סכום הקנייה המשוער</span>
+                <span id="cheapest-store-badge" class="text-[10px] font-extrabold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">הכי זול: אושר עד</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center" id="store-totals-grid">
+                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-[#F8F9FA] border-slate-100 text-slate-700">
+                        <div class="text-[10px] font-bold opacity-80">יש חסד</div>
+                        <div class="text-xs font-extrabold">₪18.6</div>
+                    </div>
+                
+                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-brand-50 border-brand-200 text-brand-800">
+                        <div class="text-[10px] font-bold opacity-80">אושר עד</div>
+                        <div class="text-xs font-extrabold">₪17.7</div>
+                    </div>
+                
+                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-[#F8F9FA] border-slate-100 text-slate-700">
+                        <div class="text-[10px] font-bold opacity-80">רמי לוי</div>
+                        <div class="text-xs font-extrabold">₪18.6</div>
+                    </div>
+                </div>
+        </div>
+
             </section>
 
             <!-- ================================= -->
@@ -1134,74 +1188,28 @@
                             <button type="button" data-cols="3" class="py-2 rounded-xl border text-xs font-bold transition-all bg-[#F8F9FA] text-slate-600 border-slate-200">3 עמודות (דחוס)</button>
                         </div>
                     </div>
+
+                    <!-- ייבוא רשימה קודמת -->
+                    <label for="import-json-input" class="w-full py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200">
+                        <span>ייבוא רשימה קודמת</span>
+                    </label>
+                    <input id="import-json-input" type="file" accept=".json,application/json" class="hidden">
                 </div>
 
-                <!-- ייצוא וגיבוי קבוע -->
-                <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3">
-                    <div>
-                        <h2 class="text-sm font-extrabold text-slate-900">גיבוי וייצוא האפליקציה</h2>
-                        <p class="text-[11px] font-medium text-slate-500 mt-0.5">התמונות שהעלית נשמרות קבוע ב-IndexedDB ומוכלות בכל ייצוא.</p>
-                    </div>
-
-                    <!-- ייצוא כאפליקציה עצמאית HTML -->
-                    <button id="export-html-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-xs shadow-card-selected transition-all flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                        </svg>
-                        <span>ייצא כאפליקציה עצמאית (HTML עם כל התמונות)</span>
-                    </button>
-
-                    <!-- ייצוא JSON וייבוא JSON -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button id="export-json-btn" type="button" class="py-3 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                            <span>ייצוא גיבוי JSON</span>
-                        </button>
-
-                        <label for="import-json-input" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                            </svg>
-                            <span>ייבוא גיבוי JSON</span>
-                        </label>
-                        <input id="import-json-input" type="file" accept=".json,application/json" class="hidden">
-                    </div>
-
-                    <div id="storage-stats" class="text-[11px] font-semibold text-slate-400 text-center pt-1">44 מוצרים • 0 תמונות מותאמות אישית שמורות ב-IndexedDB</div>
-                </div>
             </section>
 
         </main>
 
-        <!-- סרגל השוואת מחירים חי (צף מעל הניווט התחתון) -->
-        <div id="price-compare-bar" class="absolute bottom-[74px] sm:bottom-[68px] inset-x-3 z-20 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-lg px-3 py-2.5 hidden">
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-bold text-slate-500">סכום הקנייה המשוער</span>
-                <span id="cheapest-store-badge" class="text-[10px] font-extrabold bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full">הכי זול: אושר עד</span>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 text-center" id="store-totals-grid">
-                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-[#F8F9FA] border-slate-100 text-slate-700">
-                        <div class="text-[10px] font-bold opacity-80">יש חסד</div>
-                        <div class="text-xs font-extrabold">₪18.6</div>
-                    </div>
-                
-                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-brand-50 border-brand-200 text-brand-800">
-                        <div class="text-[10px] font-bold opacity-80">אושר עד</div>
-                        <div class="text-xs font-extrabold">₪17.7</div>
-                    </div>
-                
-                    <div class="rounded-xl px-2 py-1.5 border transition-all bg-[#F8F9FA] border-slate-100 text-slate-700">
-                        <div class="text-[10px] font-bold opacity-80">רמי לוי</div>
-                        <div class="text-xs font-extrabold">₪18.6</div>
-                    </div>
-                </div>
-        </div>
-
-        <!-- ניווט תחתון קבוע (4 לשוניות) -->
+        <!-- ניווט תחתון קבוע (5 לשוניות) -->
         <nav class="absolute bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/80 shadow-nav px-2 pt-2" style="padding-bottom: max(0.85rem, env(safe-area-inset-bottom))">
-            <div class="grid grid-cols-4 gap-1">
+            <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-tab="home" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-2xl transition-all text-brand-600">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10"></path>
+                    </svg>
+                    <span class="text-[10px] font-bold">בית</span>
+                </button>
+
                 <button type="button" data-tab="list" class="nav-tab flex flex-col items-center gap-1 py-1 rounded-2xl transition-all text-slate-400">
                     <div class="relative">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1235,6 +1243,19 @@
                 </button>
             </div>
         </nav>
+
+        <!-- מודל דיווח "חסר לי" -->
+        <div id="missing-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-3 animate-fade-up max-h-[85dvh] flex flex-col">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">מה חסר בבית?</h3>
+                    <button type="button" id="missing-close-btn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
+                </div>
+                <input id="missing-search" type="text" placeholder="חפש מוצר..." class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                <div id="missing-results" class="space-y-2 overflow-y-auto no-scrollbar"></div>
+                <button type="button" onclick="closeModal('missing-modal'); switchTab('list')" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-sm transition-all">סיימתי — לרשימת הקניות</button>
+            </div>
+        </div>
 
         <!-- מודל הגדרת תזכורת קנייה -->
         <div id="reminder-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
@@ -1647,7 +1668,7 @@
             await saveState();
             applyDesignSettings();
             syncSettingsUI();
-            switchTab('pantry');
+            switchTab('home');
         }
 
         async function saveState() {
@@ -1774,7 +1795,7 @@
 
         function switchTab(tab) {
             activeTab = tab;
-            ['list', 'pantry', 'recipes', 'settings'].forEach(t => {
+            ['home', 'list', 'pantry', 'recipes', 'settings'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
             });
 
@@ -1792,7 +1813,14 @@
 
             const appName = settings.appTitle || 'קל-סל';
 
-            if (tab === 'list') {
+            if (tab === 'home') {
+                title.textContent = appName;
+                sub.textContent = 'קונים חכם, מוציאים פחות';
+                progress.classList.add('hidden');
+                reminderBtn.classList.add('hidden');
+                compareBar.classList.add('hidden');
+                renderHome();
+            } else if (tab === 'list') {
                 title.textContent = 'רשימת קניות';
                 sub.textContent = `${appName} • קונים חכם, מוציאים פחות`;
                 progress.classList.remove('hidden');
@@ -1803,7 +1831,7 @@
                 sub.textContent = `${pantry.length} מוצרים • לחץ להוספה מהירה לסל`;
                 progress.classList.add('hidden');
                 reminderBtn.classList.add('hidden');
-                compareBar.classList.remove('hidden');
+                compareBar.classList.add('hidden');
             } else if (tab === 'recipes') {
                 title.textContent = 'מתכונים AI';
                 sub.textContent = 'הדבק מתכון וקבל רק את מה שחסר';
@@ -1825,6 +1853,73 @@
         // =========================================
         // מסך 1: רשימת קניות + השוואת מחירים
         // =========================================
+        // מסך בית: דשבורד + דיווח "חסר לי"
+        // =========================================
+        function renderHome() {
+            const name = (settings.profileName || '').trim();
+            const greet = document.getElementById('home-greeting');
+            if (greet) greet.textContent = name ? `שלום, ${name}` : 'שלום';
+            const remaining = shoppingList.filter(i => !i.collected);
+            const countEl = document.getElementById('home-list-count');
+            if (countEl) countEl.textContent = remaining.length;
+            const totalEl = document.getElementById('home-list-total');
+            if (totalEl) {
+                if (remaining.length === 0) {
+                    totalEl.textContent = 'הרשימה ריקה';
+                } else {
+                    const totals = ['yesh', 'osher', 'rami'].map(store =>
+                        remaining.reduce((sum, i) => {
+                            const p = pantry.find(x => x.id === i.pantryId);
+                            return sum + (p ? p.prices[store] * (i.qty || 1) : 0);
+                        }, 0));
+                    totalEl.textContent = `כ־₪${Math.min(...totals).toFixed(1)} בקנייה הקרובה`;
+                }
+            }
+            const pantryCount = document.getElementById('home-pantry-count');
+            if (pantryCount) pantryCount.textContent = pantry.length;
+        }
+
+        function renderMissingResults() {
+            const q = document.getElementById('missing-search').value.trim();
+            const box = document.getElementById('missing-results');
+            const items = pantry.filter(p => !q || p.name.includes(q) || (p.desc && p.desc.includes(q))).slice(0, 30);
+            box.innerHTML = items.length === 0
+                ? '<div class="text-center text-xs font-semibold text-slate-400 py-4">לא נמצא מוצר כזה במזווה.</div>'
+                : '';
+            items.forEach(p => {
+                const inList = shoppingList.some(i => i.pantryId === p.id && !i.recipeTag);
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'w-full flex items-center gap-3 bg-[#F8F9FA] hover:bg-slate-100 border border-slate-200/70 rounded-2xl px-3 py-2 text-right active:scale-[0.99] transition-all';
+                row.innerHTML = `
+                    <img src="${p.image}" alt="${p.name}" class="w-10 h-10 object-contain shrink-0">
+                    <span class="flex-1 min-w-0">
+                        <span class="block text-sm font-extrabold text-slate-900 truncate">${p.name}</span>
+                        <span class="block text-[11px] font-medium text-slate-400 truncate">${p.desc || ''}</span>
+                    </span>
+                    <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${inList ? 'bg-brand-50 text-brand-700' : 'bg-[#071E4A] text-white'}">${inList ? 'ברשימה ✓' : '+ חסר לי'}</span>`;
+                row.addEventListener('click', () => {
+                    if (inList) { showToast(`"${p.name}" כבר ברשימת הקניות`); return; }
+                    togglePantryItem(p.id);
+                    showToast(`"${p.name}" נוסף לרשימת הקניות`);
+                    renderMissingResults();
+                });
+                box.appendChild(row);
+            });
+        }
+
+        document.getElementById('missing-open-btn').addEventListener('click', () => {
+            document.getElementById('missing-modal').classList.remove('hidden');
+            document.getElementById('missing-search').value = '';
+            renderMissingResults();
+            setTimeout(() => document.getElementById('missing-search').focus(), 50);
+        });
+        document.getElementById('missing-search').addEventListener('input', renderMissingResults);
+        document.getElementById('missing-close-btn').addEventListener('click', () => closeModal('missing-modal'));
+
+        // =========================================
+        // מסך 1: רשימת קניות + השוואת מחירים
+        // ==========================================        // =========================================
         function renderShoppingList() {
             const container = document.getElementById('shopping-list-container');
             const clearBtn = document.getElementById('clear-collected-btn');
@@ -1997,6 +2092,18 @@
         function renderPantry() {
             const filtersEl = document.getElementById('pantry-filters');
             filtersEl.innerHTML = '';
+            const favBtn = document.createElement('button');
+            favBtn.type = 'button';
+            const favActive = activePantryCategory === 'favorites';
+            favBtn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95 ${
+                favActive ? 'bg-rose-500 text-white shadow-sm' : 'bg-white text-rose-500 border border-rose-200 hover:bg-rose-50'
+            }`;
+            favBtn.textContent = '♥ שאהבתי';
+            favBtn.addEventListener('click', () => {
+                activePantryCategory = 'favorites';
+                renderPantry();
+            });
+            filtersEl.appendChild(favBtn);
             CATEGORIES.forEach(cat => {
                 const active = activePantryCategory === cat.id;
                 const btn = document.createElement('button');
@@ -2019,7 +2126,9 @@
 
             let visible = activePantryCategory === 'all'
                 ? pantry
-                : pantry.filter(p => p.category === activePantryCategory);
+                : activePantryCategory === 'favorites'
+                    ? pantry.filter(p => p.favorite)
+                    : pantry.filter(p => p.category === activePantryCategory);
 
             if (pantrySearchQuery.trim()) {
                 const q = pantrySearchQuery.trim();
@@ -2027,7 +2136,7 @@
             }
 
             if (visible.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white dynamic-card p-6 text-center text-xs font-semibold text-slate-400 border border-slate-200">לא נמצאו מוצרים תואמים לחיפוש.</div>`;
+                grid.innerHTML = `<div class="col-span-full bg-white dynamic-card p-6 text-center text-xs font-semibold text-slate-400 border border-slate-200">${activePantryCategory === 'favorites' ? 'עדיין לא סימנת מוצרים אהובים — לחץ על הלב בכרטיס המוצר.' : 'לא נמצאו מוצרים תואמים לחיפוש.'}</div>`;
                 return;
             }
 
@@ -2416,7 +2525,7 @@
         }
 
         // 1. ייצוא גיבוי מלא (JSON)
-        document.getElementById('export-json-btn').addEventListener('click', () => {
+        document.getElementById('export-json-btn')?.addEventListener('click', () => {
             const payload = {
                 version: 1,
                 exportedAt: new Date().toISOString(),
@@ -2430,7 +2539,7 @@
         });
 
         // 2. ייבוא גיבוי (JSON)
-        document.getElementById('import-json-input').addEventListener('change', (e) => {
+        document.getElementById('import-json-input')?.addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -2457,7 +2566,7 @@
         });
 
         // 3. ייצוא כאפליקציה עצמאית (HTML) עם כל התמונות והעיצוב מוטמעים בפנים
-        document.getElementById('export-html-btn').addEventListener('click', () => {
+        document.getElementById('export-html-btn')?.addEventListener('click', () => {
             const stateJson = JSON.stringify({
                 settings,
                 reminder,
