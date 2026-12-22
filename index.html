@@ -1217,7 +1217,15 @@
                                 <span></span><span>כניסה עם אפל</span>
                             </button>
                         </div>
-                        <p class="text-[11px] font-medium text-slate-400">כניסה עם גוגל או אפל תתווסף בקרוב. בינתיים הפרופיל והנתונים נשמרים במכשיר הזה.</p>
+                        <p id="sync-status" class="text-[11px] font-medium text-slate-400">היכנס עם גוגל כדי לסנכרן את הרשימה בין המכשירים שלכם.</p>
+                        <div id="sync-code-wrap" class="hidden bg-[#F8F9FA] border border-slate-200/70 rounded-2xl px-3.5 py-2.5 text-center">
+                            <div class="text-[11px] font-bold text-slate-500">קוד הרשימה המשותפת שלכם</div>
+                            <div id="sync-code" class="text-lg font-extrabold tracking-widest text-slate-900"></div>
+                        </div>
+                        <div id="sync-join-wrap" class="hidden flex gap-2">
+                            <input id="sync-join-input" type="text" placeholder="קוד של בן/בת הזוג" class="flex-1 bg-[#F8F9FA] border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none">
+                            <button id="sync-join-btn" type="button" class="py-2 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs active:scale-95">הצטרפות</button>
+                        </div>
                     </div>
 
                     <!-- מצב לילה -->
@@ -2594,10 +2602,8 @@
             showToast(settings.darkMode ? 'מצב לילה הופעל' : 'מצב לילה כובה');
         });
 
-        ['signin-google-btn', 'signin-apple-btn'].forEach(id => {
-            document.getElementById(id).addEventListener('click', () => {
-                showToast('כניסה עם גוגל או אפל תתווסף בקרוב — הפרופיל נשמר במכשיר');
-            });
+        document.getElementById('signin-apple-btn').addEventListener('click', () => {
+            showToast('כניסה עם אפל תתווסף בהמשך — בינתיים היכנס עם גוגל');
         });
 
         document.querySelectorAll('#columns-selector button[data-cols]').forEach(btn => {
@@ -2802,4 +2808,157 @@
             });
         }
     </script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+    (function () {
+        const firebaseConfig = {
+            apiKey: "AIzaSyBwyAyG6ngEx3aP6S-3AJP0RsmYHVHJtmk",
+            authDomain: "kal-sal.firebaseapp.com",
+            projectId: "kal-sal",
+            storageBucket: "kal-sal.firebasestorage.app",
+            messagingSenderId: "574789497025",
+            appId: "1:574789497025:web:9c9a18304d80d96ea4e440"
+        };
+        if (!window.firebase) return;
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let currentUser = null;
+        let householdId = null;
+        let unsubHousehold = null;
+        let lastPushedHash = '';
+        let lastRemoteAt = 0;
+        let applyingRemote = false;
+
+        const statusEl = () => document.getElementById('sync-status');
+        const codeWrap = () => document.getElementById('sync-code-wrap');
+        const codeEl = () => document.getElementById('sync-code');
+        const joinWrap = () => document.getElementById('sync-join-wrap');
+
+        function setStatus(text) { const el = statusEl(); if (el) el.textContent = text; }
+
+        function statePayload() {
+            return {
+                shoppingList: shoppingList,
+                edits: computeEdits(BASE_PRODUCTS, pantry),
+                settings: settings,
+                reminder: reminder,
+                updatedAt: Date.now(),
+                updatedBy: currentUser ? currentUser.uid : ''
+            };
+        }
+
+        async function pushState() {
+            if (!currentUser || !householdId || applyingRemote) return;
+            const payload = statePayload();
+            const hash = JSON.stringify([payload.shoppingList, payload.edits, payload.settings]);
+            if (hash === lastPushedHash) return;
+            lastPushedHash = hash;
+            try {
+                await db.collection('households').doc(householdId).set(payload, { merge: true });
+            } catch (e) { /* offline; will retry on next change */ lastPushedHash = ''; }
+        }
+
+        function applyRemote(data) {
+            if (!data || !data.updatedAt || data.updatedAt <= lastRemoteAt) return;
+            if (data.updatedBy === (currentUser && currentUser.uid)) { lastRemoteAt = data.updatedAt; return; }
+            lastRemoteAt = data.updatedAt;
+            applyingRemote = true;
+            try {
+                if (Array.isArray(data.shoppingList)) shoppingList = data.shoppingList;
+                if (data.edits && BASE_PRODUCTS.length) pantry = applyEdits(BASE_PRODUCTS, data.edits);
+                if (data.settings) settings = { ...settings, ...data.settings };
+                if (data.reminder) reminder = data.reminder;
+                lastPushedHash = JSON.stringify([shoppingList, computeEdits(BASE_PRODUCTS, pantry), settings]);
+                if (typeof renderShoppingList === 'function') renderShoppingList();
+                if (typeof renderPantry === 'function') renderPantry();
+                if (typeof renderHome === 'function') renderHome();
+                if (typeof syncSettingsUI === 'function') syncSettingsUI();
+                saveState();
+            } finally { applyingRemote = false; }
+        }
+
+        function listenHousehold() {
+            if (unsubHousehold) unsubHousehold();
+            unsubHousehold = db.collection('households').doc(householdId).onSnapshot(
+                snap => { if (snap.exists) applyRemote(snap.data()); },
+                () => setStatus('הסנכרון הופסק זמנית — בדוק חיבור')
+            );
+        }
+
+        async function ensureHousehold(user) {
+            const userRef = db.collection('users').doc(user.uid);
+            const userSnap = await userRef.get();
+            householdId = userSnap.exists ? (userSnap.data().householdId || null) : null;
+            if (!householdId) {
+                const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+                householdId = code;
+                await db.collection('households').doc(code).set({
+                    members: [user.uid],
+                    ...statePayload()
+                });
+                await userRef.set({ householdId: code, email: user.email || '' }, { merge: true });
+            }
+            if (codeEl()) codeEl().textContent = householdId;
+            if (codeWrap()) codeWrap().classList.remove('hidden');
+            if (joinWrap()) joinWrap().classList.remove('hidden');
+            listenHousehold();
+            setStatus('מחובר ומסונכרן: ' + (user.displayName || user.email || ''));
+        }
+
+        auth.onAuthStateChanged(async user => {
+            currentUser = user;
+            const gBtn = document.getElementById('signin-google-btn');
+            if (user) {
+                if (gBtn) gBtn.querySelector('span:last-child').textContent = 'התנתקות';
+                if (!settings.profileName && user.displayName) {
+                    settings.profileName = user.displayName.split(' ')[0];
+                    if (typeof syncSettingsUI === 'function') syncSettingsUI();
+                }
+                try { await ensureHousehold(user); }
+                catch (e) { setStatus('הכניסה הצליחה, הסנכרון נכשל — נסה שוב'); }
+            } else {
+                householdId = null;
+                if (unsubHousehold) unsubHousehold();
+                if (gBtn) gBtn.querySelector('span:last-child').textContent = 'כניסה עם גוגל';
+                if (codeWrap()) codeWrap().classList.add('hidden');
+                if (joinWrap()) joinWrap().classList.add('hidden');
+                setStatus('היכנס עם גוגל כדי לסנכרן את הרשימה בין המכשירים שלכם.');
+            }
+        });
+
+        document.getElementById('signin-google-btn').addEventListener('click', async () => {
+            if (currentUser) { await auth.signOut(); showToast('התנתקת'); return; }
+            try {
+                await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+                showToast('מחובר! הרשימה מסונכרנת');
+            } catch (e) {
+                try { await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); }
+                catch (e2) { showToast('הכניסה נכשלה — נסה שוב'); }
+            }
+        });
+
+        document.getElementById('sync-join-btn').addEventListener('click', async () => {
+            const code = (document.getElementById('sync-join-input').value || '').trim().toUpperCase();
+            if (!code || !currentUser) return;
+            try {
+                const ref = db.collection('households').doc(code);
+                const snap = await ref.get();
+                if (!snap.exists) { showToast('קוד לא נמצא — בדוק שוב'); return; }
+                await ref.update({ members: firebase.firestore.FieldValue.arrayUnion(currentUser.uid) });
+                householdId = code;
+                await db.collection('users').doc(currentUser.uid).set({ householdId: code }, { merge: true });
+                if (codeEl()) codeEl().textContent = code;
+                listenHousehold();
+                showToast('הצטרפת לרשימה המשותפת');
+            } catch (e) { showToast('ההצטרפות נכשלה — נסה שוב'); }
+        });
+
+        setInterval(pushState, 2500);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) pushState(); });
+    })();
+    </script>
+
 </body></html>
