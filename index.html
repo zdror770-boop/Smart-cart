@@ -960,6 +960,18 @@
             #pantry-grid { grid-template-columns: repeat(5, minmax(0,1fr)) !important; }
         }
     </style>
+    <script>
+        // ===== מסך כניסה + איפוס חד-פעמי =====
+        (function () {
+            try {
+                if (!localStorage.getItem('ks-reset-v14')) {
+                    localStorage.setItem('ks-reset-v14', '1');
+                    if (window.indexedDB) indexedDB.deleteDatabase('SmartCartDB');
+                    Object.keys(localStorage).forEach(k => { if (k !== 'ks-reset-v14') localStorage.removeItem(k); });
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body class="bg-[#F8F9F7] text-slate-900 min-h-screen flex justify-center">
     <div id="ks-splash" aria-hidden="true">
@@ -2825,6 +2837,31 @@
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
+
+        // ===== שער כניסה =====
+        const gate = document.createElement('div');
+        gate.id = 'ks-login-gate';
+        gate.style.cssText = 'position:fixed;inset:0;z-index:90;background:#071E4A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;';
+        gate.innerHTML = `
+            <img src="assets/icon-maskable-512.png" alt="קל-סל" style="width:110px;height:110px;">
+            <div style="color:#fff;font-size:30px;font-weight:900;">קל-סל</div>
+            <div style="color:#AEF5C6;font-size:15px;font-weight:700;margin-bottom:10px;">קונים חכם, מוציאים פחות.</div>
+            <button id="gate-google-btn" type="button" style="width:min(320px,90vw);padding:14px;border-radius:16px;background:#fff;color:#071E4A;font-weight:800;font-size:15px;border:none;cursor:pointer;">כניסה עם גוגל</button>
+            <button id="gate-apple-btn" type="button" style="width:min(320px,90vw);padding:14px;border-radius:16px;background:#000;color:#fff;font-weight:800;font-size:15px;border:1px solid #333;cursor:pointer;">כניסה עם אפל</button>
+            <button id="gate-guest-btn" type="button" style="background:none;border:none;color:#cbd5e1;font-weight:700;font-size:13px;cursor:pointer;padding:6px;">המשך בלי חשבון</button>`;
+        document.body.appendChild(gate);
+        gate.querySelector('#gate-google-btn').addEventListener('click', () => {
+            document.getElementById('signin-google-btn').click();
+        });
+        gate.querySelector('#gate-apple-btn').addEventListener('click', () => {
+            showToast('כניסה עם אפל דורשת חשבון מפתח של אפל — בינתיים היכנס עם גוגל');
+        });
+        gate.querySelector('#gate-guest-btn').addEventListener('click', () => {
+            try { localStorage.setItem('ks-guest', '1'); } catch (e) {}
+            gate.style.display = 'none';
+        });
+        try { if (localStorage.getItem('ks-guest') === '1') gate.style.display = 'none'; } catch (e) {}
+
         let currentUser = null;
         let householdId = null;
         let unsubHousehold = null;
@@ -2912,6 +2949,7 @@
             currentUser = user;
             const gBtn = document.getElementById('signin-google-btn');
             if (user) {
+                gate.style.display = 'none';
                 if (gBtn) gBtn.querySelector('span:last-child').textContent = 'התנתקות';
                 if (!settings.profileName && user.displayName) {
                     settings.profileName = user.displayName.split(' ')[0];
