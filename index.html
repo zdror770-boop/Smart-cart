@@ -948,8 +948,8 @@
 
     <style>
         /* ===== אייפד ולפטופ ===== */
-        @media (min-width: 768px) {
-            body > div.max-w-md { max-width: 860px !important; height: calc(100dvh - 2rem) !important; }
+        @media (min-width: 700px) {
+            body > div.max-w-md { max-width: min(860px, 96vw) !important; height: calc(100dvh - 2rem) !important; }
             #pantry-grid { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
             #tab-home .grid-cols-2 { grid-template-columns: repeat(4, minmax(0,1fr)) !important; }
             .ks-hero { padding: 1.4rem 1.6rem; }
