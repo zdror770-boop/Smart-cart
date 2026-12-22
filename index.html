@@ -1127,7 +1127,7 @@
             <section id="tab-recipes" class="hidden space-y-4">
                 <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3.5">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <label for="recipe-input" class="text-sm font-bold text-slate-800">הדבק מתכון לניתוח חכם</label>
+                        <label for="recipe-input" class="text-sm font-bold text-slate-800">מה בא לך לאכול? כתוב שם מנה או הדבק מתכון</label>
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="fillSampleRecipe('shakshuka')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">שקשוקה</button>
                             <button type="button" onclick="fillSampleRecipe('chicken')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">עוף ופתיתים</button>
@@ -1135,7 +1135,7 @@
                         </div>
                     </div>
 
-                    <textarea id="recipe-input" rows="4" placeholder="לדוגמה: שקשוקה: עגבניות, ביצים, בצל, פלפל חריף, רסק עגבניות, שמן זית..." class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl p-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 resize-none transition-all placeholder:text-slate-400"></textarea>
+                    <textarea id="recipe-input" rows="4" placeholder="לדוגמה: שקשוקה / פסטה / שניצל — או הדבק מתכון מלא" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl p-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 resize-none transition-all placeholder:text-slate-400"></textarea>
 
                     <div class="flex items-center justify-between bg-[#F8F9FA] rounded-2xl px-3.5 py-2.5 border border-slate-200/60">
                         <div>
@@ -1153,7 +1153,7 @@
                         <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                         </svg>
-                        <span>נתח מתכון עם AI</span>
+                        <span>צור מתכון מלא + בדוק מה חסר</span>
                     </button>
                 </div>
 
@@ -1163,6 +1163,7 @@
                     <p class="text-xs text-slate-400">מחשב כמויות ועלות משוערת לפי מספר הסועדים</p>
                 </div>
 
+                <div id="ai-recipe-card" class="hidden bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-2.5"></div>
                 <div id="ai-results" class="hidden space-y-4 animate-fade-up">
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between px-1">
@@ -2396,6 +2397,46 @@
         // =========================================
         // מסך 3: סימולציית AI לניתוח מתכון
         // =========================================
+        const RECIPE_BOOK = [
+            { keys:['שקשוקה'], name:'שקשוקה', time:'25 דקות', ingredients:[['עגבניות','6 עגבניות בשלות'],['ביצים','6 ביצים'],['בצל','בצל אחד גדול'],['פלפל חריף','פלפל חריף אחד'],['רסק עגבניות','2 כפות רסק'],['שמן זית','3 כפות שמן זית']], steps:['מחממים שמן זית במחבת רחבה ומטגנים בצל קצוץ עד הזהבה.','מוסיפים פלפל חריף ועגבניות קצוצות, מבשלים 10 דקות עד שהרוטב מסמיך.','מערבבים רסק, מלח ופפריקה, טועמים ומתקנים.','יוצרים גומות ברוטב ושוברים לתוכן את הביצים.','מכסים ומבשלים 6–8 דקות, עד שהחלבון מתייצב והחלמון עוד רך. מגישים עם לחם.'] },
+            { keys:['פסטה','ספגטי'], name:'פסטה ברוטב עגבניות', time:'20 דקות', ingredients:[['פסטה','500 גרם פסטה'],['רסק עגבניות','קופסת רסק קטנה'],['בצל','בצל אחד'],['שמן זית','3 כפות שמן זית'],['עגבניות','3 עגבניות']], steps:['מבשלים פסטה במים מומלחים לפי ההוראות, שומרים כוס ממי הבישול.','מטגנים בצל בשמן זית, מוסיפים עגבניות קצוצות ורסק ומבשלים 8 דקות.','מוסיפים מעט ממי הבישול, מלח ופלפל, ומערבבים את הפסטה ברוטב.','מגישים מיד.'] },
+            { keys:['עוף','פתיתים'], name:'עוף ופתיתים בתבנית', time:'50 דקות', ingredients:[['חזה עוף חבד','4 חזות עוף'],['פתיתים','2 כוסות פתיתים'],['גזר','2 גזרים'],['בצל','בצל אחד'],['תפו״א אדום','3 תפוחי אדמה'],['שמן קנולה','3 כפות שמן']], steps:['מחממים תנור ל־200 מעלות.','מטגנים בצל וגזר, מוסיפים פתיתים ומערבבים דקה.','מעבירים לתבנית, מוסיפים 3 כוסות מים רותחים, מלח ופלפל.','מניחים מעל את העוף ותפוחי האדמה, מזליפים שמן ומתבלים.','אופים מכוסה 30 דקות ועוד 10 דקות ללא כיסוי.'] },
+            { keys:['אורז','מג׳דרה','מגדרה'], name:'אורז עם ירקות', time:'35 דקות', ingredients:[['אורז','2 כוסות אורז'],['בצל','בצל אחד'],['גזר','2 גזרים'],['שמן קנולה','3 כפות שמן']], steps:['מטגנים בצל וגזר מגורר עד ריכוך.','מוסיפים אורז שטוף ומטגנים דקה.','מוסיפים 3.5 כוסות מים רותחים ומלח, מכסים ומבשלים על אש קטנה 18 דקות.','מכבים ומשאירים מכוסה 10 דקות, מפרידים במזלג.'] },
+            { keys:['חביתה','אומלט'], name:'חביתת ירק', time:'10 דקות', ingredients:[['ביצים','4 ביצים'],['ירק','חופן ירק קצוץ'],['בצל','חצי בצל'],['שמן קנולה','כף שמן']], steps:['טורפים ביצים עם מלח ופלפל, מערבבים ירק ובצל קצוץ.','מחממים שמן במחבת ויוצקים את התערובת.','מבשלים על אש בינונית עד שהתחתית מזהיבה, הופכים לדקה נוספת.'] },
+            { keys:['סלט'], name:'סלט ישראלי', time:'10 דקות', ingredients:[['עגבניות','4 עגבניות'],['מלפפונים','4 מלפפונים'],['בצל','חצי בצל'],['שמן זית','2 כפות שמן זית']], steps:['קוצצים עגבניות ומלפפונים לקוביות קטנות.','מוסיפים בצל קצוץ דק, שמן זית, מיץ לימון ומלח.','מערבבים ומגישים מיד.'] },
+            { keys:['טונה'], name:'סלט טונה', time:'10 דקות', ingredients:[['טונה','2 קופסאות טונה'],['ביצים','2 ביצים קשות'],['מלפפונים','2 מלפפונים'],['בצל','חצי בצל']], steps:['מסננים את הטונה ומפוררים לקערה.','מוסיפים ביצים קצוצות, מלפפון ובצל קצוצים.','מתבלים במלח, פלפל ומעט לימון, מערבבים.'] },
+            { keys:['שניצל'], name:'שניצל ביתי', time:'30 דקות', ingredients:[['חזה עוף חבד','4 חזות עוף פרוסים'],['ביצים','2 ביצים'],['קמח','חצי כוס קמח'],['שמן קנולה','שמן לטיגון']], steps:['טורפים ביצים עם מלח ופלפל.','טובלים כל שניצל בקמח, אחר כך בביצה, ושוב בקמח מתובל.','מטגנים בשמן חם 3–4 דקות מכל צד עד הזהבה.','מוציאים לנייר סופג ומגישים.'] },
+            { keys:['מרק'], name:'מרק ירקות', time:'45 דקות', ingredients:[['גזר','3 גזרים'],['תפו״א אדום','3 תפוחי אדמה'],['בצל','בצל אחד'],['כרובית וברוקולי','כוס פרחים'],['שמן קנולה','2 כפות שמן']], steps:['מטגנים בצל עד שקיפות.','מוסיפים ירקות חתוכים ומטגנים 5 דקות.','מוסיפים 2 ליטר מים, מלח ופלפל, מביאים לרתיחה.','מבשלים על אש קטנה 30 דקות עד שהירקות רכים.'] },
+            { keys:['פנקייק','חביתיות'], name:'פנקייק', time:'15 דקות', ingredients:[['קמח','2 כוסות קמח'],['חלב','כוס וחצי חלב'],['ביצים','2 ביצים'],['סודה לשתייה','כפית אבקת אפייה/סודה'],['ממרח שוקולד','להגשה']], steps:['מערבבים קמח, סודה, סוכר ומלח.','מוסיפים חלב וביצים וטורפים לבלילה חלקה.','מטגנים מצקת בלילה במחבת משומנת עד בועות, הופכים לדקה.','מגישים עם ממרח שוקולד.'] },
+            { keys:['טוסט','גבינה צהובה'], name:'טוסט גבינה', time:'8 דקות', ingredients:[['גבינה צהובה','4 פרוסות גבינה צהובה'],['טורטיות','2 טורטיות או לחם'],['עגבניות','עגבנייה אחת']], steps:['מניחים גבינה ועגבנייה פרוסה על הטורטייה ומקפלים.','קולים במחבת יבשה או בטוסטר עד שהגבינה נמסה והחוץ פריך.'] },
+            { keys:['קציצות','בשר'], name:'קציצות עוף ברוטב', time:'45 דקות', ingredients:[['חזה עוף חבד','500 גרם עוף טחון/קצוץ'],['בצל','בצל אחד'],['ביצים','ביצה אחת'],['רסק עגבניות','3 כפות רסק'],['עגבניות','4 עגבניות']], steps:['מערבבים עוף, בצל מגורר, ביצה, מלח ופלפל, יוצרים קציצות.','מטגנים קלות מכל הצדדים ומוציאים.','מבשלים עגבניות ורסק לרוטב, מחזירים קציצות ומבשלים 20 דקות.'] }
+        ];
+
+        function findRecipe(text) {
+            return RECIPE_BOOK.find(r => r.keys.some(k => text.includes(k))) || null;
+        }
+
+        function renderFullRecipe(recipe) {
+            const card = document.getElementById('ai-recipe-card');
+            const scale = Math.max(1, Math.round(servings / 4 * 10) / 10);
+            const ingHtml = recipe.ingredients.map(([name, qty]) => {
+                const item = pantry.find(p => p.name === name);
+                const have = item && !item.missing;
+                return `<li class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-slate-800">${name} <span class="text-slate-400 font-medium">· ${qty}${scale !== 1 ? ' ×' + scale : ''}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${have ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'}">${have ? 'יש בבית' : 'חסר'}</span></li>`;
+            }).join('');
+            const stepsHtml = recipe.steps.map((s, i) => `<li class="flex gap-2 text-sm text-slate-700 leading-relaxed"><span class="font-extrabold text-brand-600 shrink-0">${i + 1}.</span><span>${s}</span></li>`).join('');
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">${recipe.name}</h3>
+                    <span class="text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full">${recipe.time} • ${servings} סועדים</span>
+                </div>
+                <h4 class="text-xs font-bold text-slate-500 pt-1">מצרכים</h4>
+                <ul class="space-y-1.5">${ingHtml}</ul>
+                <h4 class="text-xs font-bold text-slate-500 pt-1">אופן ההכנה</h4>
+                <ol class="space-y-1.5">${stepsHtml}</ol>`;
+            card.classList.remove('hidden');
+        }
+
         const SAMPLE_RECIPES = {
             shakshuka: 'שקשוקה: עגבניות, ביצים, בצל, פלפל חריף, רסק עגבניות, שמן זית',
             chicken: 'עוף ופתיתים: חזה עוף חבד, פתיתים, גזר, בצל, תפו״א אדום, שמן קנולה',
@@ -2434,7 +2475,14 @@
 
             setTimeout(() => {
                 loading.classList.add('hidden');
-                lastAiAnalysis = runAiRecipeAnalysis(text, servings);
+                const recipe = findRecipe(text);
+                if (recipe) {
+                    renderFullRecipe(recipe);
+                    lastAiAnalysis = runAiRecipeAnalysis(recipe.name + ': ' + recipe.ingredients.map(i => i[0]).join(', '), servings);
+                } else {
+                    document.getElementById('ai-recipe-card').classList.add('hidden');
+                    lastAiAnalysis = runAiRecipeAnalysis(text, servings);
+                }
                 renderAiResults(lastAiAnalysis);
                 results.classList.remove('hidden');
             }, 750);
