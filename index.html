@@ -767,7 +767,7 @@
 
         /* ===== כותרת ראשית ולוגו ===== */
         header { background: rgba(255,255,255,.96) !important; border-bottom: 1px solid var(--ks-grey) !important; }
-        .ks-logo {
+        .ks-logo { border-radius: 22%;
             width: 44px; height: 44px; border-radius: 14px; object-fit: cover;
             border: 1px solid var(--ks-grey); background: #fff; flex-shrink: 0;
         }
@@ -840,7 +840,7 @@
         }
         #shopping-list-container > div.text-center::before {
             content: ''; display: block; width: 150px; height: 150px; margin: 0 auto .4rem;
-            background: url('assets/cart-empty.png') center / contain no-repeat;
+            background: url('assets/icon-maskable-512.png') center / contain no-repeat;
         }
         #shopping-list-container > div.text-center > div:first-child { display: none !important; }
         #shopping-list-container > div.text-center h3 { justify-content: center; font-size: 1rem !important; }
@@ -852,7 +852,7 @@
             content: 'הקנייה הושלמה — כל הכבוד!';
             display: block; text-align: center; color: var(--ks-navy);
             font-size: 1.05rem; font-weight: 900;
-            background: var(--ks-mint-soft) url('assets/cart-full.png') center 14px / 120px no-repeat;
+            background: var(--ks-mint-soft) url('assets/icon-maskable-512.png') center 14px / 120px no-repeat;
             border: 1px solid #CDEEDB; border-radius: 1.4rem;
             padding: 148px 1rem 1rem; margin-bottom: 1rem; animation: ksFloatIn .3s ease-out;
         }
@@ -943,10 +943,12 @@
         @keyframes ks-splash-up { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         @keyframes ks-splash-hide { to { opacity: 0; visibility: hidden; } }
     </style>
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)" href="assets/splash-1206x2622.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="assets/splash-1320x2868.png">
 </head>
 <body class="bg-[#F8F9F7] text-slate-900 min-h-screen flex justify-center">
     <div id="ks-splash" aria-hidden="true">
-        <img src="assets/cart-full.png" alt="">
+        <img src="assets/icon-maskable-512.png" alt="">
         <div class="ks-splash-name">קל-סל</div>
         <div class="ks-splash-slogan">קונים חכם, מוציאים פחות.</div>
     </div>
@@ -965,7 +967,7 @@
         <!-- כותרת עליונה דינמית -->
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-5 pt-5 pb-3.5">
             <div class="flex items-center justify-between gap-2">
-                <img src="assets/cart-full.png" alt="קל-סל" class="ks-logo">
+                <img src="assets/icon-maskable-512.png" alt="קל-סל" class="ks-logo">
                 <div class="flex-1 min-w-0">
                     <h1 id="page-title" class="text-2xl font-extrabold tracking-tight text-slate-900">הגדרות</h1>
                     <p id="page-subtitle" class="text-xs font-medium text-slate-500 mt-0.5">פרופיל, תצוגה וגיבוי</p>
@@ -1004,7 +1006,7 @@
             <!-- ================================= -->
             <section id="tab-home" class="space-y-4 animate-fade-up">
                 <div class="ks-hero">
-                    <div class="ks-hero-imgwrap"><img src="assets/cart-full.png" alt="עגלת קל-סל"></div>
+                    <div class="ks-hero-imgwrap"><img src="assets/icon-maskable-512.png" alt="עגלת קל-סל"></div>
                     <div class="ks-hero-text">
                         <div class="ks-hero-title" id="home-greeting">שלום</div>
                         <div class="ks-hero-slogan">מה חסר בבית היום?</div>
