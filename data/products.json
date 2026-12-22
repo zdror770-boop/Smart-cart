@@ -60,9 +60,9 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p1.png",
       "prices": {
-        "yesh": 6.9,
-        "osher": 6.5,
-        "rami": 6.9
+        "yesh": 7.0,
+        "osher": 7.0,
+        "rami": 7.0
       },
       "missing": true
     },
@@ -74,9 +74,9 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p2.png",
       "prices": {
-        "yesh": 5.9,
-        "osher": 5.5,
-        "rami": 5.9
+        "yesh": 6.0,
+        "osher": 6.0,
+        "rami": 6.0
       },
       "missing": false
     },
@@ -88,9 +88,9 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p3.png",
       "prices": {
-        "yesh": 4.9,
-        "osher": 4.5,
-        "rami": 4.9
+        "yesh": 5.0,
+        "osher": 5.0,
+        "rami": 5.0
       },
       "missing": true
     },
@@ -103,7 +103,7 @@
       "image": "assets/products/kal-sal-product-images/p4.png",
       "prices": {
         "yesh": 5.5,
-        "osher": 4.9,
+        "osher": 5.5,
         "rami": 5.5
       },
       "missing": false
@@ -117,7 +117,7 @@
       "image": "assets/products/kal-sal-product-images/p5.png",
       "prices": {
         "yesh": 4.5,
-        "osher": 4.2,
+        "osher": 4.5,
         "rami": 4.5
       },
       "missing": false
@@ -131,7 +131,7 @@
       "image": "assets/products/kal-sal-product-images/p6.png",
       "prices": {
         "yesh": 1.5,
-        "osher": 1.2,
+        "osher": 1.5,
         "rami": 1.5
       },
       "missing": false
@@ -144,9 +144,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p7.png",
       "prices": {
-        "yesh": 3.9,
-        "osher": 3.5,
-        "rami": 3.9
+        "yesh": 4.0,
+        "osher": 4.0,
+        "rami": 4.0
       },
       "missing": false
     },
@@ -158,8 +158,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p8.png",
       "prices": {
-        "yesh": 13.9,
-        "osher": 12.9,
+        "yesh": 13.5,
+        "osher": 13.5,
         "rami": 13.5
       },
       "missing": false
@@ -172,9 +172,9 @@
       "unitPriceLabel": "לליטר",
       "image": "assets/products/kal-sal-product-images/p11.png",
       "prices": {
-        "yesh": 6.8,
-        "osher": 6.7,
-        "rami": 6.8
+        "yesh": 7.0,
+        "osher": 7.0,
+        "rami": 7.0
       },
       "missing": true
     },
@@ -186,9 +186,9 @@
       "unitPriceLabel": "ל-100 גרם",
       "image": "assets/products/kal-sal-product-images/p14.png",
       "prices": {
-        "yesh": 6.2,
-        "osher": 5.9,
-        "rami": 6.2
+        "yesh": 6.0,
+        "osher": 6.0,
+        "rami": 6.0
       },
       "missing": false
     },
@@ -200,9 +200,9 @@
       "unitPriceLabel": "ל-100 גרם",
       "image": "assets/products/kal-sal-product-images/p15.png",
       "prices": {
-        "yesh": 5.8,
+        "yesh": 5.5,
         "osher": 5.5,
-        "rami": 5.7
+        "rami": 5.5
       },
       "missing": false
     },
@@ -214,8 +214,8 @@
       "unitPriceLabel": "ל-100 גרם",
       "image": "assets/products/kal-sal-product-images/p13.png",
       "prices": {
-        "yesh": 16.9,
-        "osher": 15.9,
+        "yesh": 16.5,
+        "osher": 16.5,
         "rami": 16.5
       },
       "missing": false
@@ -228,9 +228,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p16.png",
       "prices": {
-        "yesh": 7.9,
-        "osher": 7.5,
-        "rami": 7.9
+        "yesh": 8.0,
+        "osher": 8.0,
+        "rami": 8.0
       },
       "missing": false
     },
@@ -242,8 +242,8 @@
       "unitPriceLabel": "למארז",
       "image": "assets/products/kal-sal-product-images/p17.png",
       "prices": {
-        "yesh": 12.9,
-        "osher": 11.9,
+        "yesh": 12.5,
+        "osher": 12.5,
         "rami": 12.5
       },
       "missing": false
@@ -256,9 +256,9 @@
       "unitPriceLabel": "ל-100 גרם",
       "image": "assets/products/kal-sal-product-images/p18b.png",
       "prices": {
-        "yesh": 7.5,
-        "osher": 6.9,
-        "rami": 7.2
+        "yesh": 7.0,
+        "osher": 7.0,
+        "rami": 7.0
       },
       "missing": false
     },
@@ -270,9 +270,9 @@
       "unitPriceLabel": "לתבנית",
       "image": "assets/products/kal-sal-product-images/p12.png",
       "prices": {
-        "yesh": 14.9,
-        "osher": 14.5,
-        "rami": 14.9
+        "yesh": 15.0,
+        "osher": 15.0,
+        "rami": 15.0
       },
       "missing": false
     },
@@ -284,9 +284,9 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p20.png",
       "prices": {
-        "yesh": 39.9,
-        "osher": 37.9,
-        "rami": 38.9
+        "yesh": 39.0,
+        "osher": 39.0,
+        "rami": 39.0
       },
       "missing": false
     },
@@ -298,9 +298,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p19.png",
       "prices": {
-        "yesh": 22.9,
-        "osher": 21.9,
-        "rami": 22.9
+        "yesh": 22.5,
+        "osher": 22.5,
+        "rami": 22.5
       },
       "missing": false
     },
@@ -312,9 +312,9 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p21.png",
       "prices": {
-        "yesh": 26.9,
-        "osher": 24.9,
-        "rami": 25.9
+        "yesh": 26.0,
+        "osher": 26.0,
+        "rami": 26.0
       },
       "missing": false
     },
@@ -326,9 +326,9 @@
       "unitPriceLabel": "למארז",
       "image": "assets/products/kal-sal-product-images/p22.png",
       "prices": {
-        "yesh": 49.9,
-        "osher": 46.9,
-        "rami": 48.9
+        "yesh": 48.5,
+        "osher": 48.5,
+        "rami": 48.5
       },
       "missing": false
     },
@@ -340,8 +340,8 @@
       "unitPriceLabel": "לליטר",
       "image": "assets/products/kal-sal-product-images/p28.png",
       "prices": {
-        "yesh": 9.9,
-        "osher": 8.9,
+        "yesh": 9.5,
+        "osher": 9.5,
         "rami": 9.5
       },
       "missing": false
@@ -354,9 +354,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p29.png",
       "prices": {
-        "yesh": 36.9,
-        "osher": 34.9,
-        "rami": 35.9
+        "yesh": 36.0,
+        "osher": 36.0,
+        "rami": 36.0
       },
       "missing": false
     },
@@ -368,9 +368,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p25.png",
       "prices": {
-        "yesh": 4.9,
-        "osher": 4.5,
-        "rami": 4.9
+        "yesh": 5.0,
+        "osher": 5.0,
+        "rami": 5.0
       },
       "missing": false
     },
@@ -382,9 +382,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p27.png",
       "prices": {
-        "yesh": 6.5,
-        "osher": 5.9,
-        "rami": 6.2
+        "yesh": 6.0,
+        "osher": 6.0,
+        "rami": 6.0
       },
       "missing": false
     },
@@ -396,8 +396,8 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p26.png",
       "prices": {
-        "yesh": 8.9,
-        "osher": 8.2,
+        "yesh": 8.5,
+        "osher": 8.5,
         "rami": 8.5
       },
       "missing": false
@@ -410,8 +410,8 @@
       "unitPriceLabel": "לחב׳",
       "image": "assets/products/kal-sal-product-images/p24.png",
       "prices": {
-        "yesh": 11.9,
-        "osher": 10.9,
+        "yesh": 11.5,
+        "osher": 11.5,
         "rami": 11.5
       },
       "missing": false
@@ -424,9 +424,9 @@
       "unitPriceLabel": "לק״ג",
       "image": "assets/products/kal-sal-product-images/p34.png",
       "prices": {
-        "yesh": 5.5,
-        "osher": 4.9,
-        "rami": 5.2
+        "yesh": 5.0,
+        "osher": 5.0,
+        "rami": 5.0
       },
       "missing": false
     },
@@ -438,9 +438,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p30.png",
       "prices": {
-        "yesh": 4.5,
-        "osher": 3.9,
-        "rami": 4.2
+        "yesh": 4.0,
+        "osher": 4.0,
+        "rami": 4.0
       },
       "missing": false
     },
@@ -452,8 +452,8 @@
       "unitPriceLabel": "למארז",
       "image": "assets/products/kal-sal-product-images/p35.png",
       "prices": {
-        "yesh": 7.9,
-        "osher": 7.2,
+        "yesh": 7.5,
+        "osher": 7.5,
         "rami": 7.5
       },
       "missing": false
@@ -466,9 +466,9 @@
       "unitPriceLabel": "למארז",
       "image": "assets/products/kal-sal-product-images/p36.png",
       "prices": {
-        "yesh": 18.9,
-        "osher": 17.5,
-        "rami": 18.2
+        "yesh": 18.0,
+        "osher": 18.0,
+        "rami": 18.0
       },
       "missing": false
     },
@@ -480,8 +480,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p33.png",
       "prices": {
-        "yesh": 6.9,
-        "osher": 6.2,
+        "yesh": 6.5,
+        "osher": 6.5,
         "rami": 6.5
       },
       "missing": false
@@ -494,9 +494,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p37.png",
       "prices": {
-        "yesh": 18.9,
-        "osher": 16.9,
-        "rami": 17.9
+        "yesh": 18.0,
+        "osher": 18.0,
+        "rami": 18.0
       },
       "missing": false
     },
@@ -508,8 +508,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p31.png",
       "prices": {
-        "yesh": 13.9,
-        "osher": 12.9,
+        "yesh": 13.5,
+        "osher": 13.5,
         "rami": 13.5
       },
       "missing": false
@@ -522,8 +522,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p32.png",
       "prices": {
-        "yesh": 14.9,
-        "osher": 13.9,
+        "yesh": 14.5,
+        "osher": 14.5,
         "rami": 14.5
       },
       "missing": false
@@ -536,8 +536,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p38.png",
       "prices": {
-        "yesh": 17.9,
-        "osher": 16.9,
+        "yesh": 17.5,
+        "osher": 17.5,
         "rami": 17.5
       },
       "missing": false
@@ -550,9 +550,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p39.png",
       "prices": {
-        "yesh": 29.9,
-        "osher": 27.9,
-        "rami": 28.9
+        "yesh": 29.0,
+        "osher": 29.0,
+        "rami": 29.0
       },
       "missing": false
     },
@@ -564,8 +564,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p40.png",
       "prices": {
-        "yesh": 11.9,
-        "osher": 10.9,
+        "yesh": 11.5,
+        "osher": 11.5,
         "rami": 11.5
       },
       "missing": false
@@ -578,8 +578,8 @@
       "unitPriceLabel": "לשישייה",
       "image": "assets/products/kal-sal-product-images/p41.png",
       "prices": {
-        "yesh": 11.9,
-        "osher": 10.9,
+        "yesh": 11.5,
+        "osher": 11.5,
         "rami": 11.5
       },
       "missing": false
@@ -592,8 +592,8 @@
       "unitPriceLabel": "לשישייה",
       "image": "assets/products/kal-sal-product-images/p42.png",
       "prices": {
-        "yesh": 14.9,
-        "osher": 13.9,
+        "yesh": 14.5,
+        "osher": 14.5,
         "rami": 14.5
       },
       "missing": false
@@ -606,8 +606,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p43.png",
       "prices": {
-        "yesh": 12.9,
-        "osher": 11.9,
+        "yesh": 12.5,
+        "osher": 12.5,
         "rami": 12.5
       },
       "missing": false
@@ -620,8 +620,8 @@
       "unitPriceLabel": "למארז",
       "image": "assets/products/kal-sal-product-images/p44.png",
       "prices": {
-        "yesh": 14.9,
-        "osher": 13.9,
+        "yesh": 14.5,
+        "osher": 14.5,
         "rami": 14.5
       },
       "missing": false
@@ -634,8 +634,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p45.png",
       "prices": {
-        "yesh": 16.9,
-        "osher": 15.9,
+        "yesh": 16.5,
+        "osher": 16.5,
         "rami": 16.5
       },
       "missing": false
@@ -648,9 +648,9 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p46.png",
       "prices": {
-        "yesh": 15.9,
-        "osher": 14.5,
-        "rami": 14.9
+        "yesh": 15.0,
+        "osher": 15.0,
+        "rami": 15.0
       },
       "missing": false
     },
@@ -662,8 +662,8 @@
       "unitPriceLabel": "ליח׳",
       "image": "assets/products/kal-sal-product-images/p47.png",
       "prices": {
-        "yesh": 14.9,
-        "osher": 13.9,
+        "yesh": 14.5,
+        "osher": 14.5,
         "rami": 14.5
       },
       "missing": false
