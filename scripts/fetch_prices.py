@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Fetch real prices from Israeli price-transparency feeds (same source as CHP).
+Chains: Yesh Chesed Tiberias (Shufersal), Osher Ad Migdal HaEmek + Rami Levy Tiberias (Cerberus).
+Writes data/prices.json. Stdlib only, for GitHub Actions."""
+import gzip, json, re, sys, urllib.request, urllib.parse, http.cookiejar
+from datetime import datetime, timezone
+import xml.etree.ElementTree as ET
+
+# product id -> (include tokens [all must appear], exclude tokens, target qty in g/ml/unit or None, per_kg)
+RULES = {
+ 'p1': (['עגבנ'], ['רסק','שרי','מיובש','מיץ'], None, True),
+ 'p2': (['מלפפון'], ['חמוץ','כבוש'], None, True),
+ 'p3': (['בצל'], ['ירוק','מטוגן','אבקת'], None, True),
+ 'p4': (['תפוח אדמה'], ['ציפס','קפוא','כסביה','מיני'], None, True),
+ 'p5': (['גזר'], ['מיץ','גמדי'], None, True),
+ 'p6': (['פלפל חריף'], [], None, True),
+ 'p7': (['פטרוזיליה'], ['שורש'], None, False),
+ 'p8': (['ברוקולי'], ['מרק','צמד','מיני'], 800, False),
+ 'p11': (['חלב'], ['שוקו','חלבה','וניל','סויה','שקדים','מרוכז','בטעם','החדש','ריבת','סירופ'], 1000, False),
+ 'p14': (['קוטג'], [], 250, False),
+ 'p15': (['גבינה לבנה'], [], 250, False),
+ 'p13': (['גבינה צהובה'], ['פרוסות'], 200, False),
+ 'p16': (['קצפת'], ['מוקצפת','תרסיס'], 250, False),
+ 'p17': (['יוגורט'], [], None, False),
+ 'p18b': (['נטורינה'], [], 200, False),
+ 'p12': (['ביצים','12'], ['שליו','פתיתי','אורגני'], None, False),
+ 'p20': (['חזה עוף'], ['שניצל','טחון'], None, True),
+ 'p19': (['נקניקיות עוף'], [], 400, False),
+ 'p21': (['כרעיים'], [], None, True),
+ 'p22': (['אמנון'], [], None, False),
+ 'p28': (['שמן קנולה'], ['תרסיס','טונה'], 1000, False),
+ 'p29': (['שמן זית'], ['לאבנה','למאור','זעתר','טונה','מארז'], 750, False),
+ 'p25': (['פסטה'], ['רוטב'], 500, False),
+ 'p27': (['פתיתים'], [], 500, False),
+ 'p26': (['אורז'], ['חטיף','פריכיות','פתיתים','אטריות','סושי','מקלוני'], 1000, False),
+ 'p24': (['טורטיה'], [], None, False),
+ 'p34': (['קמח'], ['תופח','מצה','מלא','טורטי','פנה','פסטה','תפו','מצות','תערובת','שף'], 1000, False),
+ 'p30': (['סודה לשתייה'], [], None, False),
+ 'p35': (['רסק עגבניות'], [], None, False),
+ 'p36': (['טונה'], ['סלט','פילה','סטייק','אלבקור','לבנה'], None, False),
+ 'p33': (['שעועית'], ['ירוקה','אפויה'], 500, False),
+ 'p37': (['קורנפלקס'], [], 750, False),
+ 'p31': (['ממרח תמרים'], [], None, False),
+ 'p32': (['ממרח שוקולד'], ['לבן'], 500, False),
+ 'p38': (['נס קפה'], [], 200, False),
+ 'p39': (['טסטר'], [], 200, False),
+ 'p40': (['קפה טורקי'], [], 100, False),
+ 'p41': (['מים מינרל'], ['מוגז','טעם','לימון'], 1500, False),
+ 'p42': (['סודה'], ['לשתייה','לימון'], 1500, False),
+ 'p43': (['שוקולד'], ['ממרח','אבקת','עלי','קרמל'], 100, False),
+ 'p44': (['במבה'], ['נוגט','מארז'], 200, False),
+ 'p45': (['ריצפז'], [], 2000, False),
+ 'p46': (['שמפו'], ['ילדים','ג\'ל'], 700, False),
+ 'p47': (['מרכך כביסה'], [], 1000, False),
+}
+
+def fetch(url, opener=None, data=None, headers=None):
+    req = urllib.request.Request(url, data=data, headers=headers or {'User-Agent':'Mozilla/5.0'})
+    op = opener or urllib.request.build_opener()
+    with op.open(req, timeout=60) as r:
+        return r.read()
+
+def cerberus_files(user):
+    cj = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    html = fetch('https://url.publishedprices.co.il/login', op).decode('utf-8','ignore')
+    csrf = re.search(r'name="csrftoken" content="([^"]+)"', html).group(1)
+    fetch('https://url.publishedprices.co.il/login/user', op,
+          urllib.parse.urlencode({'username':user,'password':'','csrftoken':csrf,'rtu':''}).encode(),
+          {'User-Agent':'Mozilla/5.0','Referer':'https://url.publishedprices.co.il/login'})
+    html = fetch('https://url.publishedprices.co.il/file', op).decode('utf-8','ignore')
+    csrf = re.search(r'name="csrftoken" content="([^"]+)"', html).group(1)
+    body = urllib.parse.urlencode({'cd':'/','csrftoken':csrf,'sEcho':'1','iDisplayStart':'0','iDisplayLength':'4000','sSearch':''}).encode()
+    listing = json.loads(fetch('https://url.publishedprices.co.il/file/json/dir', op, body,
+                               {'User-Agent':'Mozilla/5.0','X-CSRFToken':csrf}))
+    names = [x['fname'] for x in listing['aaData']]
+    return op, names
+
+def latest(names, prefix, store):
+    cands = []
+    for n in names:
+        m = re.match(rf'{prefix}\d+-(\d+)-(\d+)-', n)
+        if m and m.group(2).lstrip('0') == store.lstrip('0'):
+            cands.append(n)
+    return sorted(cands)[-1] if cands else None
+
+def parse_items(raw):
+    txt = gzip.decompress(raw).decode('utf-8-sig', 'ignore')
+    root = ET.fromstring(txt)
+    items = []
+    for it in root.iter('Item'):
+        g = lambda t: (it.findtext(t) or '').strip()
+        try: price = float(g('ItemPrice'))
+        except: continue
+        items.append({'code':g('ItemCode'),'name':g('ItemName'),'price':price,
+                      'unit_price':float(g('UnitOfMeasurePrice') or price),
+                      'qty':float(g('Quantity') or 0),'unit':g('UnitQty') or g('UnitOfMeasure'),
+                      'weighted':g('bIsWeighted')=='1'})
+    return items
+
+def parse_promos(raw):
+    """Return {item_code: promo_price} from PromoFull."""
+    txt = gzip.decompress(raw).decode('utf-8-sig', 'ignore')
+    root = ET.fromstring(txt)
+    promos = {}
+    for promo in root.iter('Promotion'):
+        for it in promo.iter('PromotionItem'):
+            code = (it.findtext('ItemCode') or '').strip()
+            try:
+                price = float(it.findtext('DiscountedPrice') or 0)
+                minq = float(it.findtext('MinQty') or 1)
+            except: continue
+            if code and price and minq <= 1:
+                if code not in promos or price < promos[code]: promos[code] = price
+    return promos
+
+def qty_grams(it):
+    q, u = it['qty'], it['unit']
+    if 'ק"ג' in u or 'ק״ג' in u or 'ליטר' in u: return q*1000
+    return q  # grams / ml / units
+
+def match(items, rule, estimate):
+    inc, exc, target, per_kg = rule
+    best = None
+    for it in items:
+        name = it['name']
+        if not all(t in name for t in inc): continue
+        if any(t in name for t in exc): continue
+        price = it['unit_price'] if (per_kg and it['weighted']) else it['price']
+        if price <= 0: continue
+        score = 0
+        if per_kg and it['weighted']: score += 5
+        if target:
+            g = qty_grams(it)
+            if g and abs(g-target)/target < 0.15: score += 6
+            elif g and abs(g-target)/target < 0.6: score += 2
+            else: score -= 4
+        # sanity vs estimate
+        if estimate and not (0.25*estimate <= price <= 3.5*estimate): score -= 8
+        score -= len(name)/200.0
+        if best is None or score > best[0]: best = (score, it, price)
+    return best
+
+def shufersal_file(cat, store):
+    html = fetch(f'https://prices.shufersal.co.il/FileObject/UpdateCategory?catID={cat}&storeId={store}').decode('utf-8','ignore')
+    m = re.search(r'href="([^"]*(?:PriceFull|PromoFull)[^"]*)"', html)
+    if not m: return None, None
+    url = m.group(1).replace('&amp;','&')
+    if url.startswith('/'): url = 'https://prices.shufersal.co.il' + url
+    return url, url.split('/')[-1].split('?')[0]
+
+def main():
+    products = json.load(open('data/products.json', encoding='utf-8'))['products']
+    estimates = {p['id']: list(p['prices'].values())[0] for p in products}
+    chains = {}
+    # Rami Levy Tiberias (014) + Osher Ad Migdal HaEmek (001) via Cerberus
+    for key, user, store, label in [('rami','RamiLevi','014','רמי לוי טבריה'),
+                                     ('osher','osherad','001','אושר עד מגדל העמק')]:
+        try:
+            op, names = cerberus_files(user)
+            pf = latest(names, 'PriceFull', store)
+            items = parse_items(fetch(f'https://url.publishedprices.co.il/file/d/{pf}', op))
+            promos = {}
+            pr = latest(names, 'PromoFull', store)
+            if pr:
+                try: promos = parse_promos(fetch(f'https://url.publishedprices.co.il/file/d/{pr}', op))
+                except Exception as e: print(key,'promo err',e)
+            chains[key] = {'label':label,'file':pf,'items':items,'promos':promos}
+            print(key, pf, len(items), 'promos', len(promos))
+        except Exception as e:
+            print(key, 'FAILED', e)
+    # Yesh Chesed Tiberias (Shufersal store 111)
+    try:
+        url, fname = shufersal_file(2, 111)
+        items = parse_items(fetch(url))
+        promos = {}
+        purl, _ = shufersal_file(4, 111)
+        if purl:
+            try: promos = parse_promos(fetch(purl))
+            except Exception as e: print('yesh promo err', e)
+        chains['yesh'] = {'label':'יש חסד טבריה','file':fname,'items':items,'promos':promos}
+        print('yesh', fname, len(items), 'promos', len(promos))
+    except Exception as e:
+        print('yesh FAILED', e)
+
+    out = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+           'source': 'קבצי שקיפות מחירים של הרשתות (אותו מקור כמו CHP)',
+           'stores': {k:{'label':v['label'],'file':v['file']} for k,v in chains.items()},
+           'prices': {}}
+    for pid, rule in RULES.items():
+        entry = {}
+        for key, ch in chains.items():
+            best = match(ch['items'], rule, estimates.get(pid))
+            if best and best[0] > -2:
+                _, it, price = best
+                e = {'price': round(price,2), 'name': it['name'], 'code': it['code']}
+                pp = ch['promos'].get(it['code'])
+                if pp and 0 < pp < price: e['promo'] = round(pp,2)
+                entry[key] = e
+        if entry: out['prices'][pid] = entry
+        print(pid, {k:(v['price'],v['name'][:28]) for k,v in entry.items()})
+    json.dump(out, open('data/prices.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('matched', len(out['prices']), '/', len(RULES))
+
+if __name__ == '__main__':
+    main()
