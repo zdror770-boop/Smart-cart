@@ -1958,7 +1958,7 @@
                     if (!entry) return;
                     p.real = entry;
                     ['yesh','osher','rami'].forEach(st => {
-                        if (entry[st]) p.prices[st] = entry[st].promo || entry[st].price;
+                        if (entry[st]) p.prices[st] = entry[st].price; // מחיר רגיל לסל; מבצע רק כתג
                     });
                 });
                 renderAll();
@@ -1969,7 +1969,7 @@
             let best = null;
             ['yesh','osher','rami'].forEach(st => {
                 const e = p.real[st]; if (!e) return;
-                const price = e.promo || e.price;
+                const price = e.price;
                 if (!best || price < best.price) best = { store: st, price, promo: e.promo || null, regular: e.price };
             });
             return best;
