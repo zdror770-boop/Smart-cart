@@ -2,7 +2,7 @@
 """Fetch real prices from Israeli price-transparency feeds (same source as CHP).
 Chains: Yesh Chesed Tiberias (Shufersal), Osher Ad Migdal HaEmek + Rami Levy Tiberias (Cerberus).
 Writes data/prices.json. Stdlib only, for GitHub Actions."""
-import gzip, json, re, sys, urllib.request, urllib.parse, http.cookiejar
+import gzip, http.client, json, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, urllib.parse, http.cookiejar
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 
@@ -54,15 +54,41 @@ RULES = {
  'p47': (['מרכך כביסה'], [], 1000, False),
 }
 
+def curl_fetch(url, jar=None, data=None, headers=None):
+    # Cerberus truncates most urllib responses (IncompleteRead); curl is reliable.
+    cmd = ['curl', '-sS', '--max-time', '120', '-A', 'Mozilla/5.0']
+    if jar: cmd += ['-b', jar, '-c', jar]
+    for k, v in (headers or {}).items():
+        if k.lower() != 'user-agent': cmd += ['-H', f'{k}: {v}']
+    if data is not None: cmd += ['--data-raw', data.decode()]
+    cmd.append(url)
+    r = subprocess.run(cmd, capture_output=True, timeout=180)
+    if r.returncode != 0:
+        raise RuntimeError(f'curl {r.returncode}: {r.stderr.decode()[:200]}')
+    return r.stdout
+
 def fetch(url, opener=None, data=None, headers=None):
-    req = urllib.request.Request(url, data=data, headers=headers or {'User-Agent':'Mozilla/5.0'})
-    op = opener or urllib.request.build_opener()
-    with op.open(req, timeout=60) as r:
-        return r.read()
+    if shutil.which('curl'):
+        return curl_fetch(url, opener.get('jar') if isinstance(opener, dict) else None, data, headers)
+    last = None
+    for attempt in range(6 if data is None else 1):  # never replay a POST (login/CSRF)
+        try:
+            req = urllib.request.Request(url, data=data, headers=headers or {'User-Agent':'Mozilla/5.0'})
+            op = opener or urllib.request.build_opener()
+            with op.open(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError:
+            raise
+        except (http.client.IncompleteRead, urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            last = e
+            print('fetch retry', attempt + 1, url.split('?')[0], repr(e)[:80])
+            time.sleep(2)
+    raise last
 
 def cerberus_files(user):
     cj = http.cookiejar.CookieJar()
-    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    op = {'jar': tempfile.mktemp(prefix='cerberus-')} if shutil.which('curl') \
+        else urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     html = fetch('https://url.publishedprices.co.il/login', op).decode('utf-8','ignore')
     csrf = re.search(r'name="csrftoken" content="([^"]+)"', html).group(1)
     fetch('https://url.publishedprices.co.il/login/user', op,
@@ -156,19 +182,23 @@ def main():
     # Rami Levy Tiberias (014) + Osher Ad Migdal HaEmek (001) via Cerberus
     for key, user, store, label in [('rami','RamiLevi','014','רמי לוי טבריה'),
                                      ('osher','osherad','001','אושר עד מגדל העמק')]:
-        try:
-            op, names = cerberus_files(user)
-            pf = latest(names, 'PriceFull', store)
-            items = parse_items(fetch(f'https://url.publishedprices.co.il/file/d/{pf}', op))
-            promos = {}
-            pr = latest(names, 'PromoFull', store)
-            if pr:
-                try: promos = parse_promos(fetch(f'https://url.publishedprices.co.il/file/d/{pr}', op))
-                except Exception as e: print(key,'promo err',e)
-            chains[key] = {'label':label,'file':pf,'items':items,'promos':promos}
-            print(key, pf, len(items), 'promos', len(promos))
-        except Exception as e:
-            print(key, 'FAILED', e)
+        for attempt in range(4):  # whole-flow retry: truncated reads poison the session
+            try:
+                op, names = cerberus_files(user)
+                pf = latest(names, 'PriceFull', store)
+                if not pf: raise RuntimeError(f'no PriceFull for store {store} in {len(names)} files')
+                items = parse_items(fetch(f'https://url.publishedprices.co.il/file/d/{pf}', op))
+                promos = {}
+                pr = latest(names, 'PromoFull', store)
+                if pr:
+                    try: promos = parse_promos(fetch(f'https://url.publishedprices.co.il/file/d/{pr}', op))
+                    except Exception as e: print(key,'promo err',e)
+                chains[key] = {'label':label,'file':pf,'items':items,'promos':promos}
+                print(key, pf, len(items), 'promos', len(promos))
+                break
+            except Exception as e:
+                print(key, 'attempt', attempt + 1, 'FAILED', repr(e)[:120])
+                time.sleep(3)
     # Yesh Chesed Tiberias (Shufersal store 111)
     try:
         url, fname = shufersal_file(2, 111)
@@ -183,9 +213,21 @@ def main():
     except Exception as e:
         print('yesh FAILED', e)
 
+    # A chain may not have uploaded today's file yet (Osher Ad uploads late);
+    # carry its previous real prices over instead of dropping the whole update.
+    try: prev = json.load(open('data/prices.json', encoding='utf-8'))
+    except Exception: prev = {'stores': {}, 'prices': {}}
+    missing = [k for k in ('rami', 'osher', 'yesh') if k not in chains]
+    if len(chains) < 2 or any(k not in prev.get('stores', {}) for k in missing):
+        print('ABORT: only', sorted(chains), 'fetched, no fallback; keeping previous prices.json')
+        sys.exit(1)
+    for k in missing:
+        print('CARRY OVER previous', k, prev['stores'][k].get('file'))
+    stores = {k:{'label':v['label'],'file':v['file']} for k,v in chains.items()}
+    for k in missing: stores[k] = prev['stores'][k]
     out = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
            'source': 'קבצי שקיפות מחירים של הרשתות (אותו מקור כמו CHP)',
-           'stores': {k:{'label':v['label'],'file':v['file']} for k,v in chains.items()},
+           'stores': stores,
            'prices': {}}
     for pid, rule in RULES.items():
         entry = {}
@@ -197,6 +239,9 @@ def main():
                 pp = ch['promos'].get(it['code'])
                 if pp and 0 < pp < price: e['promo'] = round(pp,2)
                 entry[key] = e
+        for k in missing:
+            if k in prev.get('prices', {}).get(pid, {}):
+                entry[k] = prev['prices'][pid][k]
         if entry: out['prices'][pid] = entry
         print(pid, {k:(v['price'],v['name'][:28]) for k,v in entry.items()})
     json.dump(out, open('data/prices.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
