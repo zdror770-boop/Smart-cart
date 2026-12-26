@@ -15,6 +15,7 @@
 <button id="btn" class="bg-[#071E4A] text-white font-extrabold px-8 py-3 rounded-2xl">כניסה עם גוגל</button>
 <p id="err" class="text-red-600 font-bold mt-3"></p></div>
 <div id="app" class="hidden">
+<div id="banner" class="hidden mt-4 bg-red-50 border border-red-300 text-red-700 font-bold rounded-2xl p-3 text-sm whitespace-pre-wrap"></div>
 <div class="grid grid-cols-3 gap-3 mt-6 text-center">
 <div class="bg-white rounded-2xl p-4 shadow"><div id="st-users" class="text-3xl font-extrabold text-[#071E4A]">–</div><div class="text-xs font-bold text-slate-500">משתמשים</div></div>
 <div class="bg-white rounded-2xl p-4 shadow"><div id="st-house" class="text-3xl font-extrabold text-[#071E4A]">–</div><div class="text-xs font-bold text-slate-500">משקי בית</div></div>
@@ -44,20 +45,26 @@ auth.onAuthStateChanged(async u=>{
  if(u.email!==OWNER){err('אין הרשאה לחשבון '+u.email);await auth.signOut();return;}
  document.getElementById('login').classList.add('hidden');
  document.getElementById('app').classList.remove('hidden');
- try{
-  const [fb,us,hh]=await Promise.all([db.collection('feedback').orderBy('createdAt','desc').limit(100).get(),
-    db.collection('users').get(),db.collection('households').get()]);
-  document.getElementById('st-users').textContent=us.size;
-  document.getElementById('st-house').textContent=hh.size;
-  document.getElementById('st-fb').textContent=fb.docs.filter(d=>d.data().status==='new').length;
-  document.getElementById('list').innerHTML=fb.empty?'<p class="font-bold text-slate-500">אין הערות עדיין</p>':fb.docs.map(d=>{const x=d.data();
+ const showErr=(label,e)=>{const b=document.getElementById('banner');b.classList.remove('hidden');b.textContent+=(b.textContent?'\n':'')+'⚠️ '+label+': '+(e&&e.message||e);};
+ const [fbR,usR,hhR]=await Promise.allSettled([
+   db.collection('feedback').limit(200).get(),
+   db.collection('users').limit(500).get(),
+   db.collection('households').limit(500).get()]);
+ if(usR.status==='fulfilled'){document.getElementById('st-users').textContent=usR.value.size;
+  const users=usR.value.docs.map(d=>d.data()).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).slice(0,20);
+  document.getElementById('users').innerHTML=users.length?users.map(x=>`<div class="bg-white rounded-xl px-4 py-2 shadow text-sm font-bold">${esc(x.name||'—')} <span class="text-slate-500 font-medium">${esc(x.email)}</span>${x.lastSeen?` <span class="text-xs text-slate-400">· ${new Date(x.lastSeen).toLocaleDateString('he-IL')}</span>`:''}</div>`).join(''):'<p class="font-bold text-slate-500">אין משתמשים עדיין</p>';
+ }else showErr('קריאת משתמשים נכשלה',usR.reason);
+ if(hhR.status==='fulfilled')document.getElementById('st-house').textContent=hhR.value.size;
+ else{document.getElementById('st-house').textContent='—';showErr('ספירת משקי בית חסומה בחוקי Firestore (צריך לאפשר למנהל list על households)',hhR.reason);}
+ if(fbR.status==='fulfilled'){
+  const docs=fbR.value.docs.slice().sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  document.getElementById('st-fb').textContent=docs.filter(d=>d.data().status==='new').length;
+  document.getElementById('list').innerHTML=!docs.length?'<p class="font-bold text-slate-500">אין הערות עדיין</p>':docs.map(d=>{const x=d.data();
    return `<div class="bg-white rounded-2xl p-4 shadow ${x.status==='new'?'border-2 border-[#AEF5C6]':''}">
    <div class="font-bold whitespace-pre-wrap">${esc(x.text)}</div>
-   <div class="text-xs text-slate-500 mt-2">${esc(x.name)} ${esc(x.email)} · ${new Date(x.createdAt).toLocaleString('he-IL')}</div>
+   <div class="text-xs text-slate-500 mt-2">${esc(x.name)} ${esc(x.email)} · ${x.createdAt?new Date(x.createdAt).toLocaleString('he-IL'):''}</div>
    ${x.status==='new'?`<button data-id="${d.id}" class="done mt-2 bg-[#071E4A] text-white text-xs font-extrabold px-4 py-2 rounded-xl">סמן כטופל ✓</button>`:''}</div>`;}).join('');
-  document.querySelectorAll('.done').forEach(b=>b.onclick=async()=>{await db.collection('feedback').doc(b.dataset.id).update({status:'done'});location.reload();});
-  const users=us.docs.map(d=>d.data()).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).slice(0,20);
-  document.getElementById('users').innerHTML=users.map(x=>`<div class="bg-white rounded-xl px-4 py-2 shadow text-sm font-bold">${esc(x.name||'—')} <span class="text-slate-500 font-medium">${esc(x.email)}</span>${x.lastSeen?` <span class="text-xs text-slate-400">· ${new Date(x.lastSeen).toLocaleDateString('he-IL')}</span>`:''}</div>`).join('');
- }catch(e){err('שגיאת קריאה: '+e.message+' — ייתכן שצריך לעדכן חוקי Firestore');}
+  document.querySelectorAll('.done').forEach(b=>b.onclick=async()=>{try{await db.collection('feedback').doc(b.dataset.id).update({status:'done'});location.reload();}catch(e){showErr('עדכון נכשל',e);}});
+ }else showErr('קריאת הערות נכשלה',fbR.reason);
 });
 </script></body></html>
