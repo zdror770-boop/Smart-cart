@@ -1,0 +1,26 @@
+{
+  "name": "קל־סל מנהל",
+  "short_name": "קל־סל מנהל",
+  "description": "דאשבורד מנהל קל־סל — הערות ומשתמשים",
+  "lang": "he",
+  "dir": "rtl",
+  "display": "standalone",
+  "start_url": "admin.html",
+  "scope": ".",
+  "background_color": "#071E4A",
+  "theme_color": "#071E4A",
+  "icons": [
+    {
+      "src": "assets/admin-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/admin-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
