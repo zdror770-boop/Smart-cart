@@ -1,5 +1,5 @@
 {
-  "background_color": "#B9D9FC",
+  "background_color": "#8CC8FA",
   "description": "קל-סל — קונים חכם, מוציאים פחות. רשימת קניות חכמה עם השוואת מחירים בין יש חסד, אושר עד ורמי לוי",
   "dir": "rtl",
   "display": "standalone",
@@ -28,5 +28,5 @@
   "scope": ".",
   "short_name": "קל-סל",
   "start_url": ".",
-  "theme_color": "#B9D9FC"
+  "theme_color": "#8CC8FA"
 }
