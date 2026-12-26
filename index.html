@@ -1254,9 +1254,11 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="text-sm font-extrabold text-slate-900">שליחת הערות</div>
-                            <div class="text-[11px] font-medium text-slate-500">מצאתם תקלה או יש רעיון? כתבו לנו בוואטסאפ</div>
+                            <div class="text-[11px] font-medium text-slate-500">מצאתם תקלה או יש רעיון? ההערה תגיע ישירות למנהל האפליקציה</div>
                         </div>
                     </div>
+                    <textarea id="feedback-text" rows="3" placeholder="כתבו כאן תקלה או רעיון..." class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40"></textarea>
+                    <button id="feedback-send-btn" type="button" class="w-full py-3 rounded-2xl bg-[#071E4A] text-white font-extrabold text-sm active:scale-[0.98]">שליחת הערה למנהל</button>
                     <a href="https://wa.me/972584260770?text=%D7%A9%D7%9C%D7%95%D7%9D%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%94%D7%A2%D7%A8%D7%94%20%D7%A2%D7%9C%20%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%99%D7%AA%20%D7%A7%D7%9C%D7%BE%D7%A1%D7%9C%3A%20" target="_blank" rel="noopener" class="w-full py-3 rounded-2xl bg-[#25D366] hover:brightness-105 active:scale-[0.98] text-white font-extrabold text-sm transition-all flex items-center justify-center gap-2">
                         <span>שליחת הערות בוואטסאפ</span>
                     </a>
@@ -3110,6 +3112,7 @@
                     settings.profileName = user.displayName.split(' ')[0];
                     if (typeof syncSettingsUI === 'function') syncSettingsUI();
                 }
+                try { await db.collection('users').doc(user.uid).set({ email: user.email || '', name: user.displayName || '', lastSeen: Date.now() }, { merge: true }); } catch (e) {}
                 try { await ensureHousehold(user); }
                 catch (e) { setStatus('הכניסה הצליחה, הסנכרון נכשל — נסה שוב'); }
             } else {
@@ -3149,6 +3152,27 @@
             } catch (e) { showToast('ההצטרפות נכשלה — נסה שוב'); }
         });
 
+        const fbBtn = document.getElementById('feedback-send-btn');
+        if (fbBtn) fbBtn.addEventListener('click', async () => {
+            const ta = document.getElementById('feedback-text');
+            const text = (ta.value || '').trim();
+            if (!text) { showToast('כתבו הערה קודם'); return; }
+            fbBtn.disabled = true;
+            try {
+                await db.collection('feedback').add({
+                    text: text.slice(0, 2000),
+                    createdAt: Date.now(),
+                    status: 'new',
+                    uid: currentUser ? currentUser.uid : '',
+                    email: currentUser ? (currentUser.email || '') : '',
+                    name: (settings && settings.profileName) || (currentUser ? (currentUser.displayName || '') : ''),
+                    ua: navigator.userAgent.slice(0, 200)
+                });
+                ta.value = '';
+                showToast('ההערה נשלחה, תודה!');
+            } catch (e) { showToast('השליחה נכשלה — נסו בוואטסאפ'); }
+            fbBtn.disabled = false;
+        });
         setInterval(pushState, 2500);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pushState(); });
     })();

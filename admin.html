@@ -1,0 +1,56 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קל-סל — מנהל</title><script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>body{font-family:Assistant,sans-serif;background:#F4F7F4}h1,h2{font-family:"Secular One",Assistant}</style></head>
+<body class="p-4 max-w-2xl mx-auto">
+<h1 class="text-3xl text-[#071E4A] mt-4">קל-סל — אזור מנהל 👑</h1>
+<div id="login" class="mt-8 text-center"><p class="mb-4 font-bold text-slate-600">כניסה לבעלים בלבד</p>
+<button id="btn" class="bg-[#071E4A] text-white font-extrabold px-8 py-3 rounded-2xl">כניסה עם גוגל</button>
+<p id="err" class="text-red-600 font-bold mt-3"></p></div>
+<div id="app" class="hidden">
+<div class="grid grid-cols-3 gap-3 mt-6 text-center">
+<div class="bg-white rounded-2xl p-4 shadow"><div id="st-users" class="text-3xl font-extrabold text-[#071E4A]">–</div><div class="text-xs font-bold text-slate-500">משתמשים</div></div>
+<div class="bg-white rounded-2xl p-4 shadow"><div id="st-house" class="text-3xl font-extrabold text-[#071E4A]">–</div><div class="text-xs font-bold text-slate-500">משקי בית</div></div>
+<div class="bg-white rounded-2xl p-4 shadow"><div id="st-fb" class="text-3xl font-extrabold text-[#071E4A]">–</div><div class="text-xs font-bold text-slate-500">הערות חדשות</div></div></div>
+<h2 class="text-xl mt-8 mb-3 text-[#071E4A]">הערות מהמשתמשים</h2><div id="list" class="space-y-3"></div>
+<h2 class="text-xl mt-8 mb-3 text-[#071E4A]">משתמשים אחרונים</h2><div id="users" class="space-y-2"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+            apiKey: "AIzaSyBwyAyG6ngEx3aP6S-3AJP0RsmYHVHJtmk",
+            authDomain: "kal-sal.firebaseapp.com",
+            projectId: "kal-sal",
+            storageBucket: "kal-sal.firebasestorage.app",
+            messagingSenderId: "574789497025",
+            appId: "1:574789497025:web:9c9a18304d80d96ea4e440"
+        };
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore(), OWNER='zdror770@gmail.com';
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('btn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>err(e.message));
+function err(m){document.getElementById('err').textContent=m;}
+auth.onAuthStateChanged(async u=>{
+ if(!u)return;
+ if(u.email!==OWNER){err('אין הרשאה לחשבון '+u.email);await auth.signOut();return;}
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ try{
+  const [fb,us,hh]=await Promise.all([db.collection('feedback').orderBy('createdAt','desc').limit(100).get(),
+    db.collection('users').get(),db.collection('households').get()]);
+  document.getElementById('st-users').textContent=us.size;
+  document.getElementById('st-house').textContent=hh.size;
+  document.getElementById('st-fb').textContent=fb.docs.filter(d=>d.data().status==='new').length;
+  document.getElementById('list').innerHTML=fb.empty?'<p class="font-bold text-slate-500">אין הערות עדיין</p>':fb.docs.map(d=>{const x=d.data();
+   return `<div class="bg-white rounded-2xl p-4 shadow ${x.status==='new'?'border-2 border-[#AEF5C6]':''}">
+   <div class="font-bold whitespace-pre-wrap">${esc(x.text)}</div>
+   <div class="text-xs text-slate-500 mt-2">${esc(x.name)} ${esc(x.email)} · ${new Date(x.createdAt).toLocaleString('he-IL')}</div>
+   ${x.status==='new'?`<button data-id="${d.id}" class="done mt-2 bg-[#071E4A] text-white text-xs font-extrabold px-4 py-2 rounded-xl">סמן כטופל ✓</button>`:''}</div>`;}).join('');
+  document.querySelectorAll('.done').forEach(b=>b.onclick=async()=>{await db.collection('feedback').doc(b.dataset.id).update({status:'done'});location.reload();});
+  const users=us.docs.map(d=>d.data()).sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0)).slice(0,20);
+  document.getElementById('users').innerHTML=users.map(x=>`<div class="bg-white rounded-xl px-4 py-2 shadow text-sm font-bold">${esc(x.name||'—')} <span class="text-slate-500 font-medium">${esc(x.email)}</span>${x.lastSeen?` <span class="text-xs text-slate-400">· ${new Date(x.lastSeen).toLocaleDateString('he-IL')}</span>`:''}</div>`).join('');
+ }catch(e){err('שגיאת קריאה: '+e.message+' — ייתכן שצריך לעדכן חוקי Firestore');}
+});
+</script></body></html>
