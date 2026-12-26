@@ -1203,6 +1203,286 @@
     "rami": 14
    },
    "missing": false
+  },
+  {
+   "id": "p84",
+   "name": "צ׳יפס קפוא",
+   "category": "frozen",
+   "desc": "אריזת 1.5 ק״ג",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p84.svg",
+   "prices": {
+    "yesh": 18,
+    "osher": 18,
+    "rami": 18
+   },
+   "missing": false
+  },
+  {
+   "id": "p85",
+   "name": "אפונה קפואה",
+   "category": "frozen",
+   "desc": "אריזת 800 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p85.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p86",
+   "name": "גלידה",
+   "category": "frozen",
+   "desc": "קופסה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p86.svg",
+   "prices": {
+    "yesh": 22,
+    "osher": 22,
+    "rami": 22
+   },
+   "missing": false
+  },
+  {
+   "id": "p87",
+   "name": "בצק עלים",
+   "category": "frozen",
+   "desc": "אריזת 1 ק״ג",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p87.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
+  },
+  {
+   "id": "p88",
+   "name": "מיץ תפוזים",
+   "category": "drinks",
+   "desc": "בקבוק",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p88.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p89",
+   "name": "קולה",
+   "category": "drinks",
+   "desc": "בקבוק 1.5 ליטר",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p89.svg",
+   "prices": {
+    "yesh": 8,
+    "osher": 8,
+    "rami": 8
+   },
+   "missing": false
+  },
+  {
+   "id": "p90",
+   "name": "יין לקידוש",
+   "category": "drinks",
+   "desc": "בקבוק 750 מ״ל",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p90.svg",
+   "prices": {
+    "yesh": 28,
+    "osher": 28,
+    "rami": 28
+   },
+   "missing": false
+  },
+  {
+   "id": "p91",
+   "name": "תה",
+   "category": "coffee",
+   "desc": "קופסת שקיקים",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p91.svg",
+   "prices": {
+    "yesh": 14,
+    "osher": 14,
+    "rami": 14
+   },
+   "missing": false
+  },
+  {
+   "id": "p92",
+   "name": "לימונדה",
+   "category": "drinks",
+   "desc": "בקבוק",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p92.svg",
+   "prices": {
+    "yesh": 9,
+    "osher": 9,
+    "rami": 9
+   },
+   "missing": false
+  },
+  {
+   "id": "p93",
+   "name": "עוגיות",
+   "category": "snacks",
+   "desc": "אריזת 400 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p93.svg",
+   "prices": {
+    "yesh": 13,
+    "osher": 13,
+    "rami": 13
+   },
+   "missing": false
+  },
+  {
+   "id": "p94",
+   "name": "קרקרים",
+   "category": "snacks",
+   "desc": "אריזה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p94.svg",
+   "prices": {
+    "yesh": 10,
+    "osher": 10,
+    "rami": 10
+   },
+   "missing": false
+  },
+  {
+   "id": "p95",
+   "name": "שקדים",
+   "category": "snacks",
+   "desc": "אריזת 200 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p95.svg",
+   "prices": {
+    "yesh": 20,
+    "osher": 20,
+    "rami": 20
+   },
+   "missing": false
+  },
+  {
+   "id": "p96",
+   "name": "חטיף גרנולה",
+   "category": "snacks",
+   "desc": "יחידה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p96.svg",
+   "prices": {
+    "yesh": 6,
+    "osher": 6,
+    "rami": 6
+   },
+   "missing": false
+  },
+  {
+   "id": "p97",
+   "name": "אבקת כביסה",
+   "category": "cleaning",
+   "desc": "אריזת 3 ק״ג",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p97.svg",
+   "prices": {
+    "yesh": 45,
+    "osher": 45,
+    "rami": 45
+   },
+   "missing": false
+  },
+  {
+   "id": "p98",
+   "name": "נוזל כלים",
+   "category": "cleaning",
+   "desc": "בקבוק 1 ליטר",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p98.svg",
+   "prices": {
+    "yesh": 13,
+    "osher": 13,
+    "rami": 13
+   },
+   "missing": false
+  },
+  {
+   "id": "p99",
+   "name": "אקונומיקה",
+   "category": "cleaning",
+   "desc": "בקבוק",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p99.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p100",
+   "name": "נייר טואלט",
+   "category": "cleaning",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p100.svg",
+   "prices": {
+    "yesh": 25,
+    "osher": 25,
+    "rami": 25
+   },
+   "missing": false
+  },
+  {
+   "id": "p101",
+   "name": "מגבונים",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p101.svg",
+   "prices": {
+    "yesh": 10,
+    "osher": 10,
+    "rami": 10
+   },
+   "missing": false
+  },
+  {
+   "id": "p102",
+   "name": "סבון גוף",
+   "category": "cleaning",
+   "desc": "בקבוק",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p102.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
+  },
+  {
+   "id": "p103",
+   "name": "משחת שיניים",
+   "category": "cleaning",
+   "desc": "שפופרת",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p103.svg",
+   "prices": {
+    "yesh": 11,
+    "osher": 11,
+    "rami": 11
+   },
+   "missing": false
   }
  ]
 }
