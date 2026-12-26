@@ -919,6 +919,90 @@
     "rami": 16
    },
    "missing": false
+  },
+  {
+   "id": "p66",
+   "name": "בשר טחון",
+   "category": "meat",
+   "desc": "כ-1 ק״ג",
+   "unitPriceLabel": "לק״ג",
+   "image": "assets/products/kal-sal-product-images/p66.svg",
+   "prices": {
+    "yesh": 55,
+    "osher": 55,
+    "rami": 55
+   },
+   "missing": false
+  },
+  {
+   "id": "p67",
+   "name": "שניצל עוף",
+   "category": "meat",
+   "desc": "כ-1 ק״ג",
+   "unitPriceLabel": "לק״ג",
+   "image": "assets/products/kal-sal-product-images/p67.svg",
+   "prices": {
+    "yesh": 45,
+    "osher": 45,
+    "rami": 45
+   },
+   "missing": false
+  },
+  {
+   "id": "p68",
+   "name": "עוף שלם",
+   "category": "meat",
+   "desc": "כ-1 ק״ג",
+   "unitPriceLabel": "לק״ג",
+   "image": "assets/products/kal-sal-product-images/p68.svg",
+   "prices": {
+    "yesh": 25,
+    "osher": 25,
+    "rami": 25
+   },
+   "missing": false
+  },
+  {
+   "id": "p69",
+   "name": "סלמון",
+   "category": "meat",
+   "desc": "כ-1 ק״ג",
+   "unitPriceLabel": "לק״ג",
+   "image": "assets/products/kal-sal-product-images/p69.svg",
+   "prices": {
+    "yesh": 90,
+    "osher": 90,
+    "rami": 90
+   },
+   "missing": false
+  },
+  {
+   "id": "p70",
+   "name": "פסטרמה",
+   "category": "meat",
+   "desc": "אריזת 200 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p70.svg",
+   "prices": {
+    "yesh": 18,
+    "osher": 18,
+    "rami": 18
+   },
+   "missing": false
+  },
+  {
+   "id": "p71",
+   "name": "הודו טחון",
+   "category": "meat",
+   "desc": "אריזת 500 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p71.svg",
+   "prices": {
+    "yesh": 40,
+    "osher": 40,
+    "rami": 40
+   },
+   "missing": false
   }
  ]
 }
