@@ -807,6 +807,118 @@
     "rami": 18
    },
    "missing": false
+  },
+  {
+   "id": "p58",
+   "name": "שמנת מתוקה",
+   "category": "dairy",
+   "desc": "250 מ״ל",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p58.svg",
+   "prices": {
+    "yesh": 10,
+    "osher": 10,
+    "rami": 10
+   },
+   "missing": false
+  },
+  {
+   "id": "p59",
+   "name": "גבינת שמנת",
+   "category": "dairy",
+   "desc": "גביע 200 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p59.svg",
+   "prices": {
+    "yesh": 9,
+    "osher": 9,
+    "rami": 9
+   },
+   "missing": false
+  },
+  {
+   "id": "p60",
+   "name": "חמאה",
+   "category": "dairy",
+   "desc": "100 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p60.svg",
+   "prices": {
+    "yesh": 9,
+    "osher": 9,
+    "rami": 9
+   },
+   "missing": false
+  },
+  {
+   "id": "p61",
+   "name": "שוקו",
+   "category": "dairy",
+   "desc": "בקבוק 1 ליטר",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p61.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p62",
+   "name": "גבינה בולגרית",
+   "category": "dairy",
+   "desc": "250 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p62.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
+  },
+  {
+   "id": "p63",
+   "name": "אשל",
+   "category": "dairy",
+   "desc": "גביע 200 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p63.svg",
+   "prices": {
+    "yesh": 4,
+    "osher": 4,
+    "rami": 4
+   },
+   "missing": false
+  },
+  {
+   "id": "p64",
+   "name": "לבן",
+   "category": "dairy",
+   "desc": "גביע 200 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p64.svg",
+   "prices": {
+    "yesh": 4,
+    "osher": 4,
+    "rami": 4
+   },
+   "missing": false
+  },
+  {
+   "id": "p65",
+   "name": "מוצרלה מגורדת",
+   "category": "dairy",
+   "desc": "200 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p65.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
   }
  ]
 }
