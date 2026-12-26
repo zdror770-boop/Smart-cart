@@ -1304,6 +1304,14 @@
                         </div>
                     </div>
 
+                    <!-- עיר וסופרים -->
+                    <div class="space-y-2">
+                        <label for="setting-city" class="text-xs font-bold text-slate-500 block">עיר מגורים</label>
+                        <select id="setting-city" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none"></select>
+                        <div class="text-[11px] font-bold text-slate-500">הסופרים להשוואה (עד 3)</div>
+                        <div id="setting-stores" class="space-y-1.5"></div>
+                    </div>
+
                     <!-- מצב לילה -->
                     <div class="flex items-center justify-between bg-[#F8F9FA] border border-slate-200/70 rounded-2xl px-3.5 py-3">
                         <div>
@@ -1540,6 +1548,9 @@
             cardRadius: '1rem',
             gridCols: 2,
             profileName: '',
+            city: '',
+            stores: ['yesh','osher','rami'],
+            registered: false,
             darkMode: false
         };
 
@@ -1677,6 +1688,26 @@
         let shoppingList = [];
         let reminder = { day: 'חמישי', time: '18:00' };
         let settings = { ...DEFAULT_SETTINGS };
+        let BRANCHES = null;
+        function chosenStores() {
+            const a = Array.isArray(settings.stores) ? settings.stores.filter(Boolean).slice(0,3) : [];
+            return a.length ? a : ['yesh','osher','rami'];
+        }
+        function storeLabel(id) {
+            if (BRANCHES && BRANCHES.stores && BRANCHES.stores[id]) return BRANCHES.stores[id].label;
+            return ({yesh:'יש חסד טבריה',osher:'אושר עד מגדל העמק',rami:'רמי לוי טבריה'})[id] || id;
+        }
+        function priceOf(item, st) {
+            if (!item) return 0;
+            if (item.real && item.real[st]) return item.real[st].price;
+            if (item.prices && item.prices[st]) return item.prices[st];
+            return (item.prices && (item.prices.rami || item.prices.yesh || item.prices.osher)) || 0;
+        }
+        async function loadBranches() {
+            if (BRANCHES) return BRANCHES;
+            try { const r = await fetch('data/branches.json?v=' + Date.now()); if (r.ok) BRANCHES = await r.json(); } catch(e) {}
+            return BRANCHES;
+        }
 
         let activeTab = 'pantry';
         let activePantryCategory = 'all';
@@ -1817,6 +1848,51 @@
                     : `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>זמני</span>`;
             }
             updateStorageStats();
+            renderCitySettings();
+        }
+
+        let citySettingsBusy = false;
+        async function renderCitySettings() {
+            const sel = document.getElementById('setting-city');
+            const box = document.getElementById('setting-stores');
+            if (!sel || !box || citySettingsBusy) return;
+            citySettingsBusy = true;
+            try {
+                const b = await loadBranches();
+                if (!b) return;
+                if (!sel.options.length) {
+                    sel.innerHTML = '<option value="">בחרו עיר…</option>' + b.cities.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+                    sel.addEventListener('change', () => {
+                        settings.city = sel.value;
+                        const city = b.cities.find(c => c.name === sel.value);
+                        if (city) settings.stores = city.stores.slice(0, 3);
+                        saveState(); renderCitySettings(); renderAll();
+                        showToast('הסופרים עודכנו לפי ' + sel.value);
+                    });
+                }
+                sel.value = settings.city || '';
+                const city = b.cities.find(c => c.name === settings.city);
+                const options = city ? city.stores : chosenStores();
+                box.innerHTML = options.map(id => {
+                    const info = b.stores[id] || {};
+                    const on = chosenStores().includes(id);
+                    return `<label class="flex items-center gap-2.5 bg-[#F8F9FA] border ${on ? 'border-brand-500' : 'border-slate-200'} rounded-xl px-3 py-2.5 cursor-pointer">
+                        <input type="checkbox" data-store="${id}" ${on ? 'checked' : ''} class="w-4 h-4 accent-[#071E4A]">
+                        <span class="flex-1 min-w-0"><span class="block text-xs font-extrabold text-slate-800">${info.label || id}</span>
+                        <span class="block text-[10px] font-medium text-slate-400">${info.address || ''}${info.city && settings.city && info.city !== settings.city ? ' · ' + info.city : ''}</span></span></label>`;
+                }).join('');
+                box.querySelectorAll('input[data-store]').forEach(cb => cb.addEventListener('change', () => {
+                    let cur = chosenStores();
+                    if (cb.checked) {
+                        if (cur.length >= 3) { cb.checked = false; showToast('אפשר עד 3 סופרים'); return; }
+                        cur = [...cur, cb.dataset.store];
+                    } else {
+                        if (cur.length <= 1) { cb.checked = true; showToast('צריך לפחות סופר אחד'); return; }
+                        cur = cur.filter(x => x !== cb.dataset.store);
+                    }
+                    settings.stores = cur; saveState(); renderCitySettings(); renderAll();
+                }));
+            } finally { citySettingsBusy = false; }
         }
 
         function buildInitialListFromPantry(pantryItems) {
@@ -2010,6 +2086,7 @@
         let realPricesMeta = null;
         const STORE_LABELS = { yesh: 'יש חסד טבריה', osher: 'אושר עד מגדל העמק', rami: 'רמי לוי טבריה' };
         async function loadRealPrices() {
+            await loadBranches();
             try {
                 const res = await fetch('data/prices.json?v=' + Date.now());
                 if (!res.ok) return;
@@ -2019,9 +2096,7 @@
                     const entry = data.prices && data.prices[p.id];
                     if (!entry) return;
                     p.real = entry;
-                    ['yesh','osher','rami'].forEach(st => {
-                        if (entry[st]) p.prices[st] = entry[st].price; // מחיר רגיל לסל; מבצע רק כתג
-                    });
+                    Object.keys(entry).forEach(st => { p.prices[st] = entry[st].price; });
                 });
                 renderAll();
             } catch (e) { /* נשארים עם מחיר משוער */ }
@@ -2029,7 +2104,7 @@
         function cheapestReal(p) {
             if (!p.real) return null;
             let best = null;
-            ['yesh','osher','rami'].forEach(st => {
+            chosenStores().forEach(st => {
                 const e = p.real[st]; if (!e) return;
                 const price = e.price;
                 if (!best || price < best.price) best = { store: st, price, promo: e.promo || null, regular: e.price };
@@ -2038,9 +2113,9 @@
         }
         function promoBadge(p) {
             if (!p.real) return '';
-            for (const st of ['yesh','osher','rami']) {
+            for (const st of chosenStores()) {
                 const e = p.real[st];
-                if (e && e.promo) return `<span class="ks-promo-badge">🏷️ מבצע ב${STORE_LABELS[st].split(' ')[0] === 'יש' ? 'יש חסד' : STORE_LABELS[st].split(' ').slice(0,2).join(' ')} ₪${e.promo.toFixed(2)}</span>`;
+                if (e && e.promo) return `<span class="ks-promo-badge">🏷️ מבצע ב${storeLabel(st)} ₪${e.promo.toFixed(2)}</span>`;
             }
             return '';
         }
@@ -2057,10 +2132,10 @@
                 if (remaining.length === 0) {
                     totalEl.textContent = 'הרשימה ריקה';
                 } else {
-                    const totals = ['yesh', 'osher', 'rami'].map(store =>
+                    const totals = chosenStores().map(store =>
                         remaining.reduce((sum, i) => {
                             const p = pantry.find(x => x.id === i.pantryId);
-                            return sum + (p ? p.prices[store] * (i.qty || 1) : 0);
+                            return sum + (p ? priceOf(p, store) * (i.qty || 1) : 0);
                         }, 0));
                     totalEl.textContent = `כ־₪${Math.min(...totals).toFixed(1)} בקנייה הקרובה`;
                 }
@@ -2277,30 +2352,26 @@
 
         function renderPriceCompareBar() {
             const activeItems = shoppingList.filter(i => !i.collected);
-            const totals = { yesh: 0, osher: 0, rami: 0 };
-
+            const stores = chosenStores();
+            const totals = {}; stores.forEach(st => totals[st] = 0);
             activeItems.forEach(item => {
                 const pItem = pantry.find(p => p.id === item.pantryId);
                 const qty = item.qty || 1;
-                if (pItem && pItem.prices) {
-                    totals.yesh += Number(pItem.prices.yesh || 0) * qty;
-                    totals.osher += Number(pItem.prices.osher || 0) * qty;
-                    totals.rami += Number(pItem.prices.rami || 0) * qty;
-                }
+                if (pItem) stores.forEach(st => { totals[st] += priceOf(pItem, st) * qty; });
             });
 
             const badgeEl = document.getElementById('cheapest-store-badge');
             const grid = document.getElementById('store-totals-grid');
             const bar = document.getElementById('price-compare-bar');
             if (bar) bar.classList.toggle('hidden', activeItems.length === 0);
-            const cheapest = ['yesh','osher','rami'].reduce((a,b) => totals[a] <= totals[b] ? a : b);
+            const cheapest = stores.reduce((a,b) => totals[a] <= totals[b] ? a : b);
             badgeEl.textContent = activeItems.length > 0
-                ? `הכי זול: ${STORE_LABELS[cheapest]}${realPricesMeta ? ' · מחירים אמיתיים ' + realPricesMeta.updated : ' · משוער'}`
+                ? `הכי זול: ${storeLabel(cheapest)}${realPricesMeta ? ' · מחירים אמיתיים ' + realPricesMeta.updated : ' · משוער'}`
                 : 'הסל ריק';
-            grid.className = 'grid grid-cols-3 gap-1.5 text-center';
-            grid.innerHTML = ['yesh','osher','rami'].map(st => `
+            grid.className = 'grid gap-1.5 text-center'; grid.style.gridTemplateColumns = `repeat(${stores.length},1fr)`;
+            grid.innerHTML = stores.map(st => `
                 <div class="rounded-xl px-2 py-1.5 border ${st === cheapest ? 'bg-brand-50 border-brand-200 text-brand-800' : 'bg-[#F8F9FA] border-slate-100 text-slate-700'}">
-                    <div class="text-[10px] font-bold opacity-80">${STORE_LABELS[st]}</div>
+                    <div class="text-[10px] font-bold opacity-80">${storeLabel(st)}</div>
                     <div class="text-sm font-extrabold">₪${totals[st].toFixed(1)}</div>
                 </div>`).join('');
         }
@@ -2366,8 +2437,9 @@
             }
 
             visible.forEach(item => {
-                const minP = Math.min(item.prices.yesh, item.prices.osher, item.prices.rami).toFixed(1);
-                const maxP = Math.max(item.prices.yesh, item.prices.osher, item.prices.rami).toFixed(1);
+                const _ps = chosenStores().map(st => priceOf(item, st));
+                const minP = Math.min(..._ps).toFixed(1);
+                const maxP = Math.max(..._ps).toFixed(1);
                 const avgP = (cheapestReal(item) ? cheapestReal(item).price : getAvgPrice(item.prices)).toFixed(1);
                 const inList = shoppingList.some(i => i.pantryId === item.id && !i.recipeTag);
                 const cardQty = item.qty || 1;
@@ -2407,7 +2479,7 @@
                         <p class="${isThreeCols ? 'text-[9px]' : 'text-[11px]'} font-medium text-slate-500 truncate">${item.desc || 'יחידה'}</p>
                         <button type="button" data-edit-price="${item.id}" class="text-right pt-0.5 hover:opacity-75 transition-opacity">
                             <span class="${isThreeCols ? 'text-[15px]' : 'text-[19px]'} font-black text-slate-900">₪${avgP}</span>
-                            <span class="block text-[10px] font-bold ${cheapestReal(item) ? 'ks-real-label' : 'text-slate-400'}">${cheapestReal(item) ? 'הכי זול: ' + STORE_LABELS[cheapestReal(item).store] : 'מחיר משוער'} ${item.unitPriceLabel || 'ליח׳'}</span>
+                            <span class="block text-[10px] font-bold ${cheapestReal(item) ? 'ks-real-label' : 'text-slate-400'}">${cheapestReal(item) ? 'הכי זול: ' + storeLabel(cheapestReal(item).store) : 'מחיר משוער'} ${item.unitPriceLabel || 'ליח׳'}</span>
                             ${promoBadge(item)}
                         </button>
                     </div>
@@ -2531,9 +2603,13 @@
             if (!item) return;
             editingPriceProductId = id;
             document.getElementById('edit-price-product-name').textContent = item.name;
-            document.getElementById('price-yesh').value = item.prices.yesh;
-            document.getElementById('price-osher').value = item.prices.osher;
-            document.getElementById('price-rami').value = item.prices.rami;
+            ['price-yesh','price-osher','price-rami'].forEach((id, i) => {
+                const st = chosenStores()[i];
+                const inp = document.getElementById(id);
+                inp.value = st ? priceOf(item, st) : '';
+                inp.disabled = !st; inp.required = !!st;
+                inp.previousElementSibling.textContent = st ? storeLabel(st) + ' (₪)' : '—';
+            });
             document.getElementById('edit-price-modal').classList.remove('hidden');
         }
 
@@ -2542,11 +2618,10 @@
             const item = pantry.find(p => p.id === editingPriceProductId);
             if (!item) return;
 
-            item.prices = {
-                yesh: parseFloat(document.getElementById('price-yesh').value) || 0,
-                osher: parseFloat(document.getElementById('price-osher').value) || 0,
-                rami: parseFloat(document.getElementById('price-rami').value) || 0
-            };
+            ['price-yesh','price-osher','price-rami'].forEach((id, i) => {
+                const st = chosenStores()[i]; if (!st) return;
+                item.prices[st] = parseFloat(document.getElementById(id).value) || 0;
+            });
 
             saveState();
             closeModal('edit-price-modal');
@@ -3033,6 +3108,7 @@
         gate.querySelector('#gate-guest-btn').addEventListener('click', () => {
             try { localStorage.setItem('ks-guest', '1'); } catch (e) {}
             gate.style.display = 'none';
+            maybeStartRegistration(false);
         });
         try { if (localStorage.getItem('ks-guest') === '1') gate.style.display = 'none'; } catch (e) {}
 
@@ -3102,6 +3178,7 @@
         async function ensureHousehold(user) {
             const userRef = db.collection('users').doc(user.uid);
             const userSnap = await userRef.get();
+            const existedBefore = userSnap.exists && !!(userSnap.data().householdId);
             householdId = userSnap.exists ? (userSnap.data().householdId || null) : null;
             if (!householdId) {
                 const code = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -3117,6 +3194,7 @@
             if (joinWrap()) joinWrap().classList.remove('hidden');
             listenHousehold();
             setStatus('מחובר ומסונכרן: ' + (user.displayName || user.email || ''));
+            return existedBefore;
         }
 
         auth.onAuthStateChanged(async user => {
@@ -3130,8 +3208,14 @@
                     if (typeof syncSettingsUI === 'function') syncSettingsUI();
                 }
                 try { await db.collection('users').doc(user.uid).set({ email: user.email || '', name: user.displayName || '', lastSeen: Date.now() }, { merge: true }); } catch (e) {}
-                try { await ensureHousehold(user); }
-                catch (e) { setStatus('הכניסה הצליחה, הסנכרון נכשל — נסה שוב'); }
+                try {
+                    const existed = await ensureHousehold(user);
+                    if (existed && (settings.profileName || settings.city)) {
+                        settings.registered = true; saveState();
+                    } else {
+                        maybeStartRegistration(true);
+                    }
+                } catch (e) { setStatus('הכניסה הצליחה, הסנכרון נכשל — נסה שוב'); }
             } else {
                 householdId = null;
                 if (unsubHousehold) unsubHousehold();
@@ -3168,6 +3252,125 @@
                 showToast('הצטרפת לרשימה המשותפת');
             } catch (e) { showToast('ההצטרפות נכשלה — נסה שוב'); }
         });
+
+
+        // ===== הליך רישום: שם > עיר > סופרים קרובים (עד 3) > שיתוף עם בן/בת זוג =====
+        let regStarted = false;
+        async function maybeStartRegistration(signedIn) {
+            if (regStarted || settings.registered) return;
+            try { if (localStorage.getItem('ks-registered') === '1') { settings.registered = true; return; } } catch (e) {}
+            regStarted = true;
+            const b = await loadBranches();
+            const ov = document.createElement('div');
+            ov.id = 'ks-register';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:95;background:#F8F9F7;display:flex;flex-direction:column;align-items:center;padding:28px 20px;overflow-y:auto;';
+            document.body.appendChild(ov);
+            const state = { step: 0, name: settings.profileName || (currentUser && currentUser.displayName ? currentUser.displayName.split(' ')[0] : ''), city: settings.city || '', stores: [] };
+            const btn = 'width:min(340px,92vw);padding:15px;border-radius:16px;background:#071E4A;color:#AEF5C6;font-weight:900;font-size:16px;border:none;cursor:pointer;';
+            const input = 'width:min(340px,92vw);padding:14px;border-radius:16px;border:2px solid #E2E8F0;font-weight:800;font-size:16px;text-align:center;background:#fff;color:#0F172A;';
+            function shell(title, sub, body) {
+                ov.innerHTML = `<img src="assets/icon-maskable-512.png" alt="" style="width:72px;height:72px;margin-top:8px;">
+                    <div style="display:flex;gap:6px;margin:14px 0 18px;">${[0,1,2,3].map(i => `<span style="width:${i===state.step?26:9}px;height:9px;border-radius:99px;background:${i<=state.step?'#071E4A':'#CBD5E1'};transition:all .3s;"></span>`).join('')}</div>
+                    <div style="font-size:26px;font-weight:900;color:#071E4A;text-align:center;">${title}</div>
+                    <div style="font-size:14px;font-weight:700;color:#64748B;text-align:center;margin:6px 0 22px;max-width:340px;">${sub}</div>${body}`;
+            }
+            function finish() {
+                settings.profileName = state.name.trim();
+                settings.city = state.city;
+                if (state.stores.length) settings.stores = state.stores.slice(0,3);
+                settings.registered = true;
+                try { localStorage.setItem('ks-registered','1'); } catch(e) {}
+                saveState();
+                if (currentUser) db.collection('users').doc(currentUser.uid).set({ name: settings.profileName, city: settings.city, stores: settings.stores, registered: true }, { merge: true }).catch(()=>{});
+                ov.remove();
+                if (typeof syncSettingsUI === 'function') syncSettingsUI();
+                renderAll(); switchTab('home');
+                showToast('ברוכים הבאים לקל-סל! 🎉');
+            }
+            function stepName() {
+                state.step = 0;
+                shell('איך קוראים לך?', 'ככה נפנה אליך באפליקציה',
+                    `<input id="reg-name" type="text" placeholder="שם פרטי" value="${state.name.replace(/"/g,'')}" style="${input}">
+                     <button id="reg-next" style="${btn}margin-top:16px;">המשך</button>`);
+                const inp = ov.querySelector('#reg-name'); inp.focus();
+                ov.querySelector('#reg-next').onclick = () => {
+                    if (!inp.value.trim()) { inp.style.borderColor = '#EF4444'; return; }
+                    state.name = inp.value.trim(); stepCity();
+                };
+            }
+            function stepCity() {
+                state.step = 1;
+                const cities = b ? b.cities.map(c => c.name) : [];
+                shell('באיזו עיר אתה גר?', 'נציג את הסופרים הקרובים אליך, עם מחירים אמיתיים',
+                    `<input id="reg-city-search" type="text" placeholder="חיפוש עיר…" style="${input}">
+                     <div id="reg-city-list" style="width:min(340px,92vw);margin-top:12px;display:flex;flex-direction:column;gap:8px;"></div>`);
+                const list = ov.querySelector('#reg-city-list');
+                const draw = q => {
+                    list.innerHTML = cities.filter(c => !q || c.includes(q)).slice(0, 30).map(c =>
+                        `<button type="button" data-city="${c}" style="padding:13px;border-radius:14px;border:2px solid ${c===state.city?'#071E4A':'#E2E8F0'};background:#fff;font-weight:800;font-size:15px;color:#0F172A;cursor:pointer;text-align:right;">📍 ${c}</button>`).join('')
+                        || '<div style="text-align:center;color:#94A3B8;font-weight:700;padding:12px;">העיר לא ברשימה עדיין — בחרו עיר קרובה</div>';
+                    list.querySelectorAll('[data-city]').forEach(el => el.onclick = () => { state.city = el.dataset.city; stepStores(); });
+                };
+                draw('');
+                ov.querySelector('#reg-city-search').oninput = e => draw(e.target.value.trim());
+            }
+            function stepStores() {
+                state.step = 2;
+                const city = b && b.cities.find(c => c.name === state.city);
+                const options = city ? city.stores : ['yesh','osher','rami'];
+                if (!state.stores.length) state.stores = options.slice(0, 3);
+                shell('הסופרים הקרובים אליך', 'בחרו עד 3 להשוואת מחירים. אפשר לשנות בהגדרות',
+                    `<div style="width:min(340px,92vw);display:flex;flex-direction:column;gap:9px;">${options.map(id => {
+                        const info = (b && b.stores[id]) || {};
+                        const on = state.stores.includes(id);
+                        return `<button type="button" data-store="${id}" style="padding:14px;border-radius:16px;border:2.5px solid ${on?'#071E4A':'#E2E8F0'};background:${on?'#E7FCEF':'#fff'};cursor:pointer;text-align:right;">
+                            <span style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:15px;color:#0F172A;">${info.label || id}</b><span style="font-size:17px;">${on?'✅':'⬜'}</span></span>
+                            <span style="display:block;font-size:12px;font-weight:700;color:#64748B;margin-top:3px;">${info.address || ''}${info.city && info.city !== state.city ? ' · ' + info.city : ''} · מחירים אמיתיים</span></button>`;
+                    }).join('')}</div>
+                     <button id="reg-next" style="${btn}margin-top:18px;">המשך (${state.stores.length}/3)</button>`);
+                ov.querySelectorAll('[data-store]').forEach(el => el.onclick = () => {
+                    const id = el.dataset.store;
+                    if (state.stores.includes(id)) {
+                        if (state.stores.length <= 1) { showToast('צריך לפחות סופר אחד'); return; }
+                        state.stores = state.stores.filter(x => x !== id);
+                    } else {
+                        if (state.stores.length >= 3) { showToast('אפשר עד 3 סופרים'); return; }
+                        state.stores.push(id);
+                    }
+                    stepStores();
+                });
+                ov.querySelector('#reg-next').onclick = stepShare;
+            }
+            function stepShare() {
+                state.step = 3;
+                const code = householdId || '';
+                shell('משתפים רשימה?', signedIn
+                    ? 'שלחו את הקוד לבן/בת הזוג, והרשימה תסתנכרן בין שניכם. או הזינו קוד שקיבלתם'
+                    : 'שיתוף רשימה עם בן/בת זוג דורש כניסה עם גוגל — אפשר גם אחר כך בהגדרות',
+                    `${code ? `<div style="background:#071E4A;color:#AEF5C6;border-radius:18px;padding:16px 30px;text-align:center;"><div style="font-size:12px;font-weight:800;">הקוד שלכם</div><div style="font-size:30px;font-weight:900;letter-spacing:4px;">${code}</div></div>` : ''}
+                     ${signedIn ? `<input id="reg-join" type="text" placeholder="קוד של בן/בת הזוג" style="${input}margin-top:16px;text-transform:uppercase;">
+                     <button id="reg-join-btn" style="${btn}margin-top:10px;background:#fff;color:#071E4A;border:2px solid #071E4A;">הצטרפות לרשימה שלהם</button>` : ''}
+                     <button id="reg-finish" style="${btn}margin-top:16px;">${code ? 'סיום — לרשימה שלי' : 'דילוג — מתחילים'}</button>`);
+                ov.querySelector('#reg-finish').onclick = finish;
+                const jb = ov.querySelector('#reg-join-btn');
+                if (jb) jb.onclick = async () => {
+                    const c = (ov.querySelector('#reg-join').value || '').trim().toUpperCase();
+                    if (!c) return;
+                    try {
+                        const ref = db.collection('households').doc(c);
+                        const snap = await ref.get();
+                        if (!snap.exists) { showToast('קוד לא נמצא — בדוק שוב'); return; }
+                        await ref.update({ members: firebase.firestore.FieldValue.arrayUnion(currentUser.uid) });
+                        householdId = c;
+                        await db.collection('users').doc(currentUser.uid).set({ householdId: c }, { merge: true });
+                        listenHousehold();
+                        showToast('הצטרפת לרשימה המשותפת');
+                        finish();
+                    } catch (e) { showToast('ההצטרפות נכשלה — נסה שוב'); }
+                };
+            }
+            stepName();
+        }
 
         const fbBtn = document.getElementById('feedback-send-btn');
         if (fbBtn) fbBtn.addEventListener('click', async () => {

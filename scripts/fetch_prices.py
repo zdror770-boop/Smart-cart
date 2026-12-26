@@ -242,77 +242,101 @@ def shufersal_file(cat, store):
     if url.startswith('/'): url = 'https://prices.shufersal.co.il' + url
     return url, url.split('/')[-1].split('?')[0]
 
-def main():
-    products = json.load(open('data/products.json', encoding='utf-8'))['products']
-    estimates = {p['id']: list(p['prices'].values())[0] for p in products}
-    chains = {}
-    # Rami Levy Tiberias (014) + Osher Ad Migdal HaEmek (001) via Cerberus
-    for key, user, store, label in [('rami','RamiLevi','014','רמי לוי טבריה'),
-                                     ('osher','osherad','001','אושר עד מגדל העמק')]:
-        for attempt in range(4):  # whole-flow retry: truncated reads poison the session
-            try:
-                op, names = cerberus_files(user)
-                pf = latest(names, 'PriceFull', store)
-                if not pf: raise RuntimeError(f'no PriceFull for store {store} in {len(names)} files')
-                items = parse_items(fetch(f'https://url.publishedprices.co.il/file/d/{pf}', op))
-                promos = {}
-                pr = latest(names, 'PromoFull', store)
-                if pr:
-                    try: promos = parse_promos(fetch(f'https://url.publishedprices.co.il/file/d/{pr}', op))
-                    except Exception as e: print(key,'promo err',e)
-                chains[key] = {'label':label,'file':pf,'items':items,'promos':promos}
-                print(key, pf, len(items), 'promos', len(promos))
-                break
-            except Exception as e:
-                print(key, 'attempt', attempt + 1, 'FAILED', repr(e)[:120])
-                time.sleep(3)
-    # Yesh Chesed Tiberias (Shufersal store 111)
-    try:
-        url, fname = shufersal_file(2, 111)
+def fetch_store(key, info, cerb):
+    src = info['source']
+    if src['type'] == 'cerberus':
+        op, names = cerb[src['user']]
+        # per-thread cookie jar copy (curl jar is not concurrency-safe)
+        if isinstance(op, dict) and op.get('jar'):
+            import shutil as _sh
+            jar2 = tempfile.mktemp(prefix='cerberus-')
+            try: _sh.copy(op['jar'], jar2)
+            except Exception: jar2 = op['jar']
+            op = {'jar': jar2}
+        pf = latest(names, 'PriceFull', src['store'])
+        if not pf: raise RuntimeError(f"no PriceFull store {src['store']}")
+        items = parse_items(fetch(f'https://url.publishedprices.co.il/file/d/{pf}', op))
+        promos = {}
+        pr = latest(names, 'PromoFull', src['store'])
+        if pr:
+            try: promos = parse_promos(fetch(f'https://url.publishedprices.co.il/file/d/{pr}', op))
+            except Exception as e: print(key, 'promo err', e)
+        return key, {'label': info['label'], 'file': pf, 'items': items, 'promos': promos}
+    else:
+        url, fname = shufersal_file(2, src['store'])
+        if not url: raise RuntimeError(f"no shufersal file store {src['store']}")
         items = parse_items(fetch(url))
         promos = {}
-        purl, _ = shufersal_file(4, 111)
-        if purl:
-            try: promos = parse_promos(fetch(purl))
-            except Exception as e: print('yesh promo err', e)
-        chains['yesh'] = {'label':'יש חסד טבריה','file':fname,'items':items,'promos':promos}
-        print('yesh', fname, len(items), 'promos', len(promos))
-    except Exception as e:
-        print('yesh FAILED', e)
+        try:
+            purl, _ = shufersal_file(4, src['store'])
+            if purl: promos = parse_promos(fetch(purl))
+        except Exception as e: print(key, 'promo err', e)
+        return key, {'label': info['label'], 'file': fname, 'items': items, 'promos': promos}
 
-    # A chain may not have uploaded today's file yet (Osher Ad uploads late);
-    # carry its previous real prices over instead of dropping the whole update.
+def main():
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    products = json.load(open('data/products.json', encoding='utf-8'))['products']
+    estimates = {p['id']: list(p['prices'].values())[0] for p in products}
+    branches = json.load(open('data/branches.json', encoding='utf-8'))
+    store_defs = branches['stores']
+    cerb = {}
+    for user in sorted({v['source']['user'] for v in store_defs.values() if v['source']['type'] == 'cerberus'}):
+        for attempt in range(4):
+            try:
+                cerb[user] = cerberus_files(user); break
+            except Exception as e:
+                print(user, 'listing attempt', attempt + 1, 'FAILED', repr(e)[:120]); time.sleep(3)
+    chains = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(fetch_store, k, v, cerb): k for k, v in store_defs.items()
+                if v['source']['type'] == 'shufersal' or v['source'].get('user') in cerb}
+        for fut in as_completed(futs):
+            k = futs[fut]
+            try:
+                key, ch = fut.result(); chains[key] = ch
+                print(key, ch['file'], len(ch['items']), 'promos', len(ch['promos']), flush=True)
+            except Exception as e:
+                print(k, 'FAILED', repr(e)[:140], flush=True)
     try: prev = json.load(open('data/prices.json', encoding='utf-8'))
     except Exception: prev = {'stores': {}, 'prices': {}}
-    missing = [k for k in ('rami', 'osher', 'yesh') if k not in chains]
-    if len(chains) < 2 or any(k not in prev.get('stores', {}) for k in missing):
-        print('ABORT: only', sorted(chains), 'fetched, no fallback; keeping previous prices.json')
-        sys.exit(1)
+    missing = [k for k in store_defs if k not in chains]
+    if not chains:
+        print('ABORT: nothing fetched; keeping previous prices.json'); sys.exit(1)
+    for k in missing: print('CARRY OVER previous', k)
+    stores = {k: {'label': v['label'], 'file': v['file']} for k, v in chains.items()}
     for k in missing:
-        print('CARRY OVER previous', k, prev['stores'][k].get('file'))
-    stores = {k:{'label':v['label'],'file':v['file']} for k,v in chains.items()}
-    for k in missing: stores[k] = prev['stores'][k]
+        if k in prev.get('stores', {}): stores[k] = prev['stores'][k]
     out = {'updated': datetime.now(timezone.utc).strftime('%Y-%m-%d'),
            'source': 'קבצי שקיפות מחירים של הרשתות (אותו מקור כמו CHP)',
-           'stores': stores,
-           'prices': {}}
+           'stores': stores, 'prices': {}}
+    # candidate cache per store: first include-token -> items containing it
+    cand = {}
+    for key, ch in chains.items():
+        by_token = {}
+        for rule in RULES.values():
+            tok = rule[0][0]
+            if tok not in by_token:
+                by_token[tok] = [it for it in ch['items'] if tok in it['name']]
+        cand[key] = by_token
     for pid, rule in RULES.items():
         entry = {}
         for key, ch in chains.items():
-            best = match(ch['items'], rule, estimates.get(pid))
+            best = match(cand[key][rule[0][0]], rule, estimates.get(pid))
             if best and best[0] > -2:
                 _, it, price = best
-                e = {'price': round(price,2), 'name': it['name'], 'code': it['code']}
+                e = {'price': round(price, 2), 'name': it['name'], 'code': it['code']}
                 pp = ch['promos'].get(it['code'])
-                if pp and 0.45*price <= pp < price: e['promo'] = round(pp,2)
+                if pp and 0.45 * price <= pp < price: e['promo'] = round(pp, 2)
                 entry[key] = e
         for k in missing:
             if k in prev.get('prices', {}).get(pid, {}):
                 entry[k] = prev['prices'][pid][k]
         if entry: out['prices'][pid] = entry
-        print(pid, {k:(v['price'],v['name'][:28]) for k,v in entry.items()})
-    json.dump(out, open('data/prices.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('matched', len(out['prices']), '/', len(RULES))
+    json.dump(out, open('data/prices.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('stores fetched', len(chains), '/', len(store_defs), 'matched products', len(out['prices']), '/', len(RULES))
+    for k in sorted(chains):
+        n = sum(1 for e in out['prices'].values() if k in e)
+        print('coverage', k, n)
 
 if __name__ == '__main__':
     main()

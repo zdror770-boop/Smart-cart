@@ -1,0 +1,986 @@
+{
+ "updated": "2026-12-27",
+ "note": "סניפים מקבצי שקיפות המחירים; בערים בלי סניף עם מחירים מוצגים הסניפים הקרובים עם מחירים",
+ "stores": {
+  "yesh": {
+   "label": "יש חסד טבריה",
+   "chain": "יש חסד",
+   "city": "טבריה",
+   "address": "לב האגם 10",
+   "branchName": "יש חסד טבריה עלית-לב האג",
+   "source": {
+    "type": "shufersal",
+    "store": 111
+   }
+  },
+  "rami": {
+   "label": "רמי לוי טבריה",
+   "chain": "רמי לוי",
+   "city": "טבריה",
+   "address": "מרכז ביג, צומת פוריה",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "014"
+   }
+  },
+  "osher": {
+   "label": "אושר עד מגדל העמק",
+   "chain": "אושר עד",
+   "city": "מגדל העמק",
+   "address": "האיצטדיון 11",
+   "source": {
+    "type": "cerberus",
+    "user": "osherad",
+    "store": "001"
+   }
+  },
+  "rami-1": {
+   "label": "רמי לוי ירושלים",
+   "chain": "רמי לוי",
+   "city": "ירושלים",
+   "address": "תלפיות, האומן 15",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "001"
+   }
+  },
+  "rami-10": {
+   "label": "רמי לוי מודיעין-מכבים-רעות",
+   "chain": "רמי לוי",
+   "city": "מודיעין-מכבים-רעות",
+   "address": "שילת",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "010"
+   }
+  },
+  "rami-11": {
+   "label": "רמי לוי עפולה",
+   "chain": "רמי לוי",
+   "city": "עפולה",
+   "address": "יהושע חנקין 14",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "011"
+   }
+  },
+  "rami-19": {
+   "label": "רמי לוי חיפה",
+   "chain": "רמי לוי",
+   "city": "חיפה",
+   "address": "אדמירליטי",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "019"
+   }
+  },
+  "rami-28": {
+   "label": "רמי לוי עכו",
+   "chain": "רמי לוי",
+   "city": "עכו",
+   "address": "בולטימור 2, עין המפרץ",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "028"
+   }
+  },
+  "rami-31": {
+   "label": "רמי לוי נתיבות",
+   "chain": "רמי לוי",
+   "city": "נתיבות",
+   "address": "צומת בית הגדי",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "031"
+   }
+  },
+  "rami-34": {
+   "label": "רמי לוי פתח תקווה",
+   "chain": "רמי לוי",
+   "city": "פתח תקווה",
+   "address": "הסיבים 37",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "034"
+   }
+  },
+  "rami-35": {
+   "label": "רמי לוי אשקלון",
+   "chain": "רמי לוי",
+   "city": "אשקלון",
+   "address": "המתכנן 8",
+   "source": {
+    "type": "cerberus",
+    "user": "RamiLevi",
+    "store": "035"
+   }
+  },
+  "osher-3": {
+   "label": "אושר עד ירושלים",
+   "chain": "אושר עד",
+   "city": "ירושלים",
+   "address": "גבעת שאול, בית הדפוס 29",
+   "source": {
+    "type": "cerberus",
+    "user": "osherad",
+    "store": "003"
+   }
+  },
+  "osher-11": {
+   "label": "אושר עד בני ברק",
+   "chain": "אושר עד",
+   "city": "בני ברק",
+   "address": "הקישון 11",
+   "source": {
+    "type": "cerberus",
+    "user": "osherad",
+    "store": "011"
+   }
+  },
+  "osher-26": {
+   "label": "אושר עד ירושלים",
+   "chain": "אושר עד",
+   "city": "ירושלים",
+   "address": "תלפיות, פייר קניג 26",
+   "source": {
+    "type": "cerberus",
+    "user": "osherad",
+    "store": "026"
+   }
+  },
+  "shuf-45": {
+   "label": "שופרסל דיל ירושלים",
+   "chain": "שופרסל דיל",
+   "city": "ירושלים",
+   "address": "פייר קניג 35",
+   "branchName": "דיל ירושלים- תלפיות",
+   "source": {
+    "type": "shufersal",
+    "store": 45
+   }
+  },
+  "shuf-229": {
+   "label": "שופרסל דיל תל אביב-יפו",
+   "chain": "שופרסל דיל",
+   "city": "תל אביב-יפו",
+   "address": "יגאל אלון 76",
+   "branchName": "דיל ת\"א- יגאל אלון",
+   "source": {
+    "type": "shufersal",
+    "store": 229
+   }
+  },
+  "shuf-359": {
+   "label": "שופרסל דיל חיפה",
+   "chain": "שופרסל דיל",
+   "city": "חיפה",
+   "address": "שמחה גולן 54",
+   "branchName": "דיל חיפה- גרנד קניון",
+   "source": {
+    "type": "shufersal",
+    "store": 359
+   }
+  },
+  "shuf-83": {
+   "label": "שופרסל דיל באר שבע",
+   "chain": "שופרסל דיל",
+   "city": "באר שבע",
+   "address": "קניון שאול המלך",
+   "branchName": "דיל ב\"ש- שאול המלך",
+   "source": {
+    "type": "shufersal",
+    "store": 83
+   }
+  },
+  "shuf-249": {
+   "label": "שופרסל דיל נתניה",
+   "chain": "שופרסל דיל",
+   "city": "נתניה",
+   "address": "גיבורי ישראל 5",
+   "branchName": "דיל נתניה- פולג",
+   "source": {
+    "type": "shufersal",
+    "store": 249
+   }
+  },
+  "shuf-73": {
+   "label": "יש חסד אשדוד",
+   "chain": "יש חסד",
+   "city": "אשדוד",
+   "address": "חנה סנש 9",
+   "branchName": "יש חסד אשדוד",
+   "source": {
+    "type": "shufersal",
+    "store": 73
+   }
+  },
+  "shuf-183": {
+   "label": "שופרסל דיל אשדוד",
+   "chain": "שופרסל דיל",
+   "city": "אשדוד",
+   "address": "1 רח' הרצל",
+   "branchName": "דיל אשדוד- הרצל",
+   "source": {
+    "type": "shufersal",
+    "store": 183
+   }
+  },
+  "shuf-290": {
+   "label": "שופרסל דיל פתח תקווה",
+   "chain": "שופרסל דיל",
+   "city": "פתח תקווה",
+   "address": "יצחק רבין 17",
+   "branchName": "דיל  פ\"ת- יכין סנטר",
+   "source": {
+    "type": "shufersal",
+    "store": 290
+   }
+  },
+  "shuf-184": {
+   "label": "שופרסל דיל ראשון לציון",
+   "chain": "שופרסל דיל",
+   "city": "ראשון לציון",
+   "address": "זבוטינסקי 16",
+   "branchName": "דיל ראשל\"צ- זבוטינסקי",
+   "source": {
+    "type": "shufersal",
+    "store": 184
+   }
+  },
+  "shuf-123": {
+   "label": "שופרסל דיל חולון",
+   "chain": "שופרסל דיל",
+   "city": "חולון",
+   "address": "גולדהמאיר  7",
+   "branchName": "דיל חולון- גולדה",
+   "source": {
+    "type": "shufersal",
+    "store": 123
+   }
+  },
+  "shuf-295": {
+   "label": "יש חסד בני ברק",
+   "chain": "יש חסד",
+   "city": "בני ברק",
+   "address": "שלמה המלך   12",
+   "branchName": "יש חסד בני ברק-שלמה המלך",
+   "source": {
+    "type": "shufersal",
+    "store": 295
+   }
+  },
+  "shuf-209": {
+   "label": "שופרסל דיל אשקלון",
+   "chain": "שופרסל דיל",
+   "city": "אשקלון",
+   "address": "אדמונד רוטשילד 8",
+   "branchName": "דיל אשקלון- רוטשילד",
+   "source": {
+    "type": "shufersal",
+    "store": 209
+   }
+  },
+  "shuf-606": {
+   "label": "יש חסד בית שמש",
+   "chain": "יש חסד",
+   "city": "בית שמש",
+   "address": "מרכז מסחרי רמה א",
+   "branchName": "יש חסד בית שמש- מ. מסחרי",
+   "source": {
+    "type": "shufersal",
+    "store": 606
+   }
+  },
+  "shuf-499": {
+   "label": "יש חסד עפולה",
+   "chain": "יש חסד",
+   "city": "עפולה",
+   "address": "24 פנחס רוזן",
+   "branchName": "יש חסד עפולה עילית",
+   "source": {
+    "type": "shufersal",
+    "store": 499
+   }
+  },
+  "shuf-119": {
+   "label": "שופרסל דיל מודיעין-מכבים-רעות",
+   "chain": "שופרסל דיל",
+   "city": "מודיעין-מכבים-רעות",
+   "address": "צאלון   21",
+   "branchName": "דיל מודיעין- סנטר",
+   "source": {
+    "type": "shufersal",
+    "store": 119
+   }
+  },
+  "shuf-361": {
+   "label": "שופרסל דיל מגדל העמק",
+   "chain": "שופרסל דיל",
+   "city": "מגדל העמק",
+   "address": "אזור התעשייה ב",
+   "branchName": "דיל מגדל העמק- א ת דרומי",
+   "source": {
+    "type": "shufersal",
+    "store": 361
+   }
+  },
+  "shuf-349": {
+   "label": "יש חסד צפת",
+   "chain": "יש חסד",
+   "city": "צפת",
+   "address": "הר כנען",
+   "branchName": "יש חסד צפת- כנען",
+   "source": {
+    "type": "shufersal",
+    "store": 349
+   }
+  },
+  "shuf-133": {
+   "label": "יש חסד ביתר עילית",
+   "chain": "יש חסד",
+   "city": "ביתר עילית",
+   "address": "הר\"ן 6 פינת פנים המאירים",
+   "branchName": "יש חסד ביתר עילית-  הר\"ן",
+   "source": {
+    "type": "shufersal",
+    "store": 133
+   }
+  },
+  "shuf-81": {
+   "label": "יש חסד מודיעין עילית",
+   "chain": "יש חסד",
+   "city": "מודיעין עילית",
+   "address": "שערי תשובה 3",
+   "branchName": "יש חסד מודיעין עלית דרום",
+   "source": {
+    "type": "shufersal",
+    "store": 81
+   }
+  },
+  "shuf-609": {
+   "label": "יש חסד אלעד",
+   "chain": "יש חסד",
+   "city": "אלעד",
+   "address": "ניסים גאון 79",
+   "branchName": "יש חסד אלעד-ניסים גאון",
+   "source": {
+    "type": "shufersal",
+    "store": 609
+   }
+  },
+  "shuf-144": {
+   "label": "שופרסל דיל כפר סבא",
+   "chain": "שופרסל דיל",
+   "city": "כפר סבא",
+   "address": "רפפורט 6",
+   "branchName": "דיל שבירו כפר סבא",
+   "source": {
+    "type": "shufersal",
+    "store": 144
+   }
+  },
+  "shuf-96": {
+   "label": "שופרסל דיל חדרה",
+   "chain": "שופרסל דיל",
+   "city": "חדרה",
+   "address": "קניון גני הדרים",
+   "branchName": "דיל חדרה- הפרדס",
+   "source": {
+    "type": "shufersal",
+    "store": 96
+   }
+  },
+  "shuf-89": {
+   "label": "שופרסל דיל רמלה",
+   "chain": "שופרסל דיל",
+   "city": "רמלה",
+   "address": "שמשוןהגיבור 32",
+   "branchName": "דיל עזריאלי - רמלה",
+   "source": {
+    "type": "shufersal",
+    "store": 89
+   }
+  },
+  "shuf-151": {
+   "label": "שופרסל דיל רעננה",
+   "chain": "שופרסל דיל",
+   "city": "רעננה",
+   "address": "רח.המלאכה 2",
+   "branchName": "דיל רעננה- קניון רננים",
+   "source": {
+    "type": "shufersal",
+    "store": 151
+   }
+  },
+  "shuf-199": {
+   "label": "שופרסל דיל בת ים",
+   "chain": "שופרסל דיל",
+   "city": "בת ים",
+   "address": "בלפור 25",
+   "branchName": "דיל בת ים- בלפור",
+   "source": {
+    "type": "shufersal",
+    "store": 199
+   }
+  },
+  "shuf-208": {
+   "label": "שופרסל דיל אילת",
+   "chain": "שופרסל דיל",
+   "city": "אילת",
+   "address": "ירושלים השלמה 52",
+   "branchName": "דיל אילת נחל אורה",
+   "source": {
+    "type": "shufersal",
+    "store": 208
+   }
+  },
+  "shuf-254": {
+   "label": "שופרסל דיל קריית גת",
+   "chain": "שופרסל דיל",
+   "city": "קריית גת",
+   "address": "1 אבני חושן",
+   "branchName": "דיל כרמיגת",
+   "source": {
+    "type": "shufersal",
+    "store": 254
+   }
+  },
+  "shuf-174": {
+   "label": "שופרסל דיל ערד",
+   "chain": "שופרסל דיל",
+   "city": "ערד",
+   "address": "הקנאים 29",
+   "branchName": "דיל ערד- קניון",
+   "source": {
+    "type": "shufersal",
+    "store": 174
+   }
+  },
+  "shuf-226": {
+   "label": "שופרסל דיל כרמיאל",
+   "chain": "שופרסל דיל",
+   "city": "כרמיאל",
+   "address": "ההגנה 2",
+   "branchName": "דיל כרמיאל",
+   "source": {
+    "type": "shufersal",
+    "store": 226
+   }
+  },
+  "shuf-316": {
+   "label": "שופרסל קריית מוצקין",
+   "chain": "שופרסל",
+   "city": "קריית מוצקין",
+   "address": "ד.ויצמן 1",
+   "branchName": "דיל קרית מוצקין-שד ויצמן",
+   "source": {
+    "type": "shufersal",
+    "store": 316
+   }
+  },
+  "shuf-163": {
+   "label": "שופרסל דיל שדרות",
+   "chain": "שופרסל דיל",
+   "city": "שדרות",
+   "address": "הפלדהקניון אחים",
+   "branchName": "דיל שדרות- הפלדה",
+   "source": {
+    "type": "shufersal",
+    "store": 163
+   }
+  },
+  "shuf-153": {
+   "label": "שופרסל דיל אופקים",
+   "chain": "שופרסל דיל",
+   "city": "אופקים",
+   "address": "זבוטינסקי 25",
+   "branchName": "דיל אופקים- ז'בוטינסקי",
+   "source": {
+    "type": "shufersal",
+    "store": 153
+   }
+  },
+  "shuf-187": {
+   "label": "שופרסל דיל מעלה אדומים",
+   "chain": "שופרסל דיל",
+   "city": "מעלה אדומים",
+   "address": "דרך קדם 5",
+   "branchName": "דיל קניון מעלה אדומים",
+   "source": {
+    "type": "shufersal",
+    "store": 187
+   }
+  },
+  "shuf-122": {
+   "label": "שופרסל דיל יבנה",
+   "chain": "שופרסל דיל",
+   "city": "יבנה",
+   "address": "דרך הים 3",
+   "branchName": "דיל יבנה- ברוש דרך הים",
+   "source": {
+    "type": "shufersal",
+    "store": 122
+   }
+  },
+  "shuf-339": {
+   "label": "שופרסל דיל טבריה",
+   "chain": "שופרסל דיל",
+   "city": "טבריה",
+   "address": "העמקים 1",
+   "branchName": "דיל טבריה- העמקים",
+   "source": {
+    "type": "shufersal",
+    "store": 339
+   }
+  }
+ },
+ "cities": [
+  {
+   "name": "טבריה",
+   "stores": [
+    "rami",
+    "yesh",
+    "shuf-339",
+    "osher"
+   ]
+  },
+  {
+   "name": "ירושלים",
+   "stores": [
+    "rami-1",
+    "osher-3",
+    "shuf-45",
+    "osher-26"
+   ]
+  },
+  {
+   "name": "תל אביב-יפו",
+   "stores": [
+    "shuf-229",
+    "osher-11",
+    "shuf-295"
+   ]
+  },
+  {
+   "name": "חיפה",
+   "stores": [
+    "rami-19",
+    "shuf-359",
+    "shuf-316"
+   ]
+  },
+  {
+   "name": "ראשון לציון",
+   "stores": [
+    "shuf-184",
+    "shuf-122",
+    "shuf-123"
+   ]
+  },
+  {
+   "name": "פתח תקווה",
+   "stores": [
+    "rami-34",
+    "shuf-290",
+    "osher-11"
+   ]
+  },
+  {
+   "name": "אשדוד",
+   "stores": [
+    "shuf-73",
+    "shuf-183",
+    "shuf-122"
+   ]
+  },
+  {
+   "name": "נתניה",
+   "stores": [
+    "shuf-249",
+    "shuf-96",
+    "shuf-144"
+   ]
+  },
+  {
+   "name": "באר שבע",
+   "stores": [
+    "shuf-83",
+    "shuf-153",
+    "shuf-174"
+   ]
+  },
+  {
+   "name": "חולון",
+   "stores": [
+    "shuf-123",
+    "shuf-199",
+    "shuf-229"
+   ]
+  },
+  {
+   "name": "בני ברק",
+   "stores": [
+    "osher-11",
+    "shuf-295",
+    "shuf-229"
+   ]
+  },
+  {
+   "name": "רמת גן",
+   "stores": [
+    "osher-11",
+    "shuf-229",
+    "shuf-295"
+   ]
+  },
+  {
+   "name": "גבעתיים",
+   "stores": [
+    "shuf-229",
+    "osher-11",
+    "shuf-295"
+   ]
+  },
+  {
+   "name": "אשקלון",
+   "stores": [
+    "rami-35",
+    "shuf-209",
+    "shuf-73"
+   ]
+  },
+  {
+   "name": "רחובות",
+   "stores": [
+    "shuf-184",
+    "shuf-122",
+    "shuf-89"
+   ]
+  },
+  {
+   "name": "בת ים",
+   "stores": [
+    "shuf-199",
+    "shuf-123",
+    "shuf-229"
+   ]
+  },
+  {
+   "name": "הרצליה",
+   "stores": [
+    "shuf-151",
+    "shuf-144",
+    "shuf-249"
+   ]
+  },
+  {
+   "name": "כפר סבא",
+   "stores": [
+    "shuf-144",
+    "shuf-151",
+    "shuf-249"
+   ]
+  },
+  {
+   "name": "חדרה",
+   "stores": [
+    "shuf-96",
+    "shuf-249",
+    "shuf-359"
+   ]
+  },
+  {
+   "name": "מודיעין-מכבים-רעות",
+   "stores": [
+    "rami-10",
+    "shuf-119",
+    "shuf-89"
+   ]
+  },
+  {
+   "name": "לוד",
+   "stores": [
+    "shuf-89",
+    "rami-34",
+    "shuf-184"
+   ]
+  },
+  {
+   "name": "רמלה",
+   "stores": [
+    "shuf-89",
+    "shuf-184",
+    "rami-34"
+   ]
+  },
+  {
+   "name": "רעננה",
+   "stores": [
+    "shuf-151",
+    "shuf-144",
+    "shuf-249"
+   ]
+  },
+  {
+   "name": "בית שמש",
+   "stores": [
+    "shuf-606",
+    "rami-1",
+    "osher-3"
+   ]
+  },
+  {
+   "name": "עפולה",
+   "stores": [
+    "rami-11",
+    "shuf-499",
+    "osher"
+   ]
+  },
+  {
+   "name": "עכו",
+   "stores": [
+    "rami-28",
+    "shuf-359",
+    "rami-19"
+   ]
+  },
+  {
+   "name": "אילת",
+   "stores": [
+    "shuf-208"
+   ]
+  },
+  {
+   "name": "קריית גת",
+   "stores": [
+    "shuf-254",
+    "shuf-73",
+    "rami-35"
+   ]
+  },
+  {
+   "name": "נהריה",
+   "stores": [
+    "rami-28",
+    "shuf-359",
+    "rami-19"
+   ]
+  },
+  {
+   "name": "צפת",
+   "stores": [
+    "shuf-349",
+    "rami",
+    "yesh"
+   ]
+  },
+  {
+   "name": "מגדל העמק",
+   "stores": [
+    "osher",
+    "shuf-361",
+    "rami-11"
+   ]
+  },
+  {
+   "name": "נוף הגליל",
+   "stores": [
+    "osher",
+    "shuf-361",
+    "rami-11"
+   ]
+  },
+  {
+   "name": "נצרת",
+   "stores": [
+    "osher",
+    "shuf-361",
+    "rami-11"
+   ]
+  },
+  {
+   "name": "קריית ביאליק",
+   "stores": [
+    "shuf-316",
+    "rami-19",
+    "shuf-359"
+   ]
+  },
+  {
+   "name": "קריית ים",
+   "stores": [
+    "shuf-316",
+    "rami-19",
+    "shuf-359"
+   ]
+  },
+  {
+   "name": "קריית מוצקין",
+   "stores": [
+    "shuf-316",
+    "rami-19",
+    "shuf-359"
+   ]
+  },
+  {
+   "name": "קריית אתא",
+   "stores": [
+    "shuf-316",
+    "rami-19",
+    "shuf-359"
+   ]
+  },
+  {
+   "name": "ביתר עילית",
+   "stores": [
+    "shuf-133",
+    "rami-1",
+    "osher-3"
+   ]
+  },
+  {
+   "name": "מודיעין עילית",
+   "stores": [
+    "shuf-81",
+    "rami-10",
+    "shuf-119"
+   ]
+  },
+  {
+   "name": "אלעד",
+   "stores": [
+    "shuf-609",
+    "rami-34",
+    "shuf-290"
+   ]
+  },
+  {
+   "name": "אופקים",
+   "stores": [
+    "shuf-153",
+    "shuf-83",
+    "rami-31"
+   ]
+  },
+  {
+   "name": "נתיבות",
+   "stores": [
+    "rami-31",
+    "shuf-163",
+    "shuf-83"
+   ]
+  },
+  {
+   "name": "שדרות",
+   "stores": [
+    "shuf-163",
+    "rami-31",
+    "rami-35"
+   ]
+  },
+  {
+   "name": "דימונה",
+   "stores": [
+    "shuf-83",
+    "shuf-174",
+    "shuf-153"
+   ]
+  },
+  {
+   "name": "ערד",
+   "stores": [
+    "shuf-174",
+    "shuf-83"
+   ]
+  },
+  {
+   "name": "כרמיאל",
+   "stores": [
+    "shuf-226",
+    "rami-28",
+    "shuf-359"
+   ]
+  },
+  {
+   "name": "קריית שמונה",
+   "stores": [
+    "shuf-349",
+    "rami",
+    "yesh"
+   ]
+  },
+  {
+   "name": "מעלה אדומים",
+   "stores": [
+    "shuf-187",
+    "rami-1",
+    "osher-3"
+   ]
+  },
+  {
+   "name": "הוד השרון",
+   "stores": [
+    "shuf-144",
+    "shuf-151",
+    "rami-34"
+   ]
+  },
+  {
+   "name": "ראש העין",
+   "stores": [
+    "rami-34",
+    "shuf-290",
+    "shuf-144"
+   ]
+  },
+  {
+   "name": "יבנה",
+   "stores": [
+    "shuf-122",
+    "shuf-73",
+    "shuf-184"
+   ]
+  },
+  {
+   "name": "נס ציונה",
+   "stores": [
+    "shuf-184",
+    "shuf-122",
+    "shuf-89"
+   ]
+  },
+  {
+   "name": "קריית אונו",
+   "stores": [
+    "osher-11",
+    "shuf-229",
+    "rami-34"
+   ]
+  },
+  {
+   "name": "אור יהודה",
+   "stores": [
+    "osher-11",
+    "shuf-229",
+    "rami-34"
+   ]
+  },
+  {
+   "name": "יהוד-מונוסון",
+   "stores": [
+    "osher-11",
+    "shuf-229",
+    "rami-34"
+   ]
+  }
+ ]
+}
