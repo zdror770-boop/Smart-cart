@@ -137,34 +137,6 @@
    "missing": false
   },
   {
-   "id": "p7",
-   "name": "ירוקים",
-   "category": "produce",
-   "desc": "צרור טרי",
-   "unitPriceLabel": "ליח׳",
-   "image": "assets/products/kal-sal-product-images/p7.png",
-   "prices": {
-    "yesh": 4.0,
-    "osher": 4.0,
-    "rami": 4.0
-   },
-   "missing": false
-  },
-  {
-   "id": "p8",
-   "name": "כרובית וברוקולי",
-   "category": "produce",
-   "desc": "אריזת 800 גרם",
-   "unitPriceLabel": "ליח׳",
-   "image": "assets/products/kal-sal-product-images/p8.png",
-   "prices": {
-    "yesh": 13.5,
-    "osher": 13.5,
-    "rami": 13.5
-   },
-   "missing": false
-  },
-  {
    "id": "p11",
    "name": "חלב",
    "category": "dairy",
