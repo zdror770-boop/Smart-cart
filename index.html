@@ -1220,6 +1220,27 @@
             <!-- מסך 4: עיצוב, גיבוי וייצוא האפליקציה -->
             <!-- ================================= -->
             <section id="tab-settings" class="space-y-4 animate-fade-up">
+                <!-- שיתוף האפליקציה -->
+                <div class="bg-[#071E4A] dynamic-card p-4 shadow-card space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-[#AEF5C6] flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-[#071E4A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.59 13.51l6.83 3.98m-.01-10.98l-6.82 3.98M21 5a2 2 0 11-4 0 2 2 0 014 0zM7 12a2 2 0 11-4 0 2 2 0 014 0zm14 7a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-extrabold text-white">שתפו את קל־סל</div>
+                            <div class="text-[11px] font-medium text-[#AEF5C6]">שלחו לחברים ומשפחה — קונים חכם, מוציאים פחות</div>
+                        </div>
+                    </div>
+                    <button id="share-app-btn" type="button" class="w-full py-3 rounded-2xl bg-[#AEF5C6] hover:brightness-105 active:scale-[0.98] text-[#071E4A] font-extrabold text-sm transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.59 13.51l6.83 3.98m-.01-10.98l-6.82 3.98M21 5a2 2 0 11-4 0 2 2 0 014 0zM7 12a2 2 0 11-4 0 2 2 0 014 0zm14 7a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <span>שיתוף האפליקציה</span>
+                    </button>
+                </div>
+
                 <!-- הגדרות: פרופיל ותצוגה -->
                 <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-4">
                     <div class="flex items-center justify-between">
@@ -2704,6 +2725,25 @@
 
         document.getElementById('signin-apple-btn').addEventListener('click', () => {
             showToast('כניסה עם אפל תתווסף בהמשך — בינתיים היכנס עם גוגל');
+        });
+
+        // שיתוף האפליקציה: שיתוף מערכת, או העתקת קישור כגיבוי
+        document.getElementById('share-app-btn').addEventListener('click', async () => {
+            const shareData = {
+                title: 'קל־סל',
+                text: 'קל־סל — קונים חכם, מוציאים פחות 🛒 רשימת קניות חכמה עם מחירים אמיתיים מהרשתות:',
+                url: 'https://zdror770-boop.github.io/Smart-cart/'
+            };
+            if (navigator.share) {
+                try { await navigator.share(shareData); } catch (e) { /* המשתמש ביטל */ }
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(shareData.text + ' ' + shareData.url);
+                showToast('הקישור הועתק — אפשר להדביק ולשלוח');
+            } catch (e) {
+                showToast(shareData.url);
+            }
         });
 
         document.querySelectorAll('#columns-selector button[data-cols]').forEach(btn => {
