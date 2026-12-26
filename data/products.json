@@ -21,6 +21,10 @@
    "label": "מזווה ואפייה"
   },
   {
+   "id": "frozen",
+   "label": "קפואים"
+  },
+  {
    "id": "coffee",
    "label": "קפה ותה"
   },
@@ -973,6 +977,230 @@
     "yesh": 40,
     "osher": 40,
     "rami": 40
+   },
+   "missing": false
+  },
+  {
+   "id": "p72",
+   "name": "סוכר",
+   "category": "pantry",
+   "desc": "1 ק״ג",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p72.svg",
+   "prices": {
+    "yesh": 5,
+    "osher": 5,
+    "rami": 5
+   },
+   "missing": false
+  },
+  {
+   "id": "p73",
+   "name": "מלח",
+   "category": "pantry",
+   "desc": "1 ק״ג",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p73.svg",
+   "prices": {
+    "yesh": 4,
+    "osher": 4,
+    "rami": 4
+   },
+   "missing": false
+  },
+  {
+   "id": "p74",
+   "name": "שמרים יבשים",
+   "category": "pantry",
+   "desc": "500 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p74.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p75",
+   "name": "אבקת אפייה",
+   "category": "pantry",
+   "desc": "אריזה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p75.svg",
+   "prices": {
+    "yesh": 6,
+    "osher": 6,
+    "rami": 6
+   },
+   "missing": false
+  },
+  {
+   "id": "p76",
+   "name": "קטשופ",
+   "category": "pantry",
+   "desc": "750 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p76.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p77",
+   "name": "מיונז",
+   "category": "pantry",
+   "desc": "500 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p77.svg",
+   "prices": {
+    "yesh": 14,
+    "osher": 14,
+    "rami": 14
+   },
+   "missing": false
+  },
+  {
+   "id": "p78",
+   "name": "חרדל",
+   "category": "pantry",
+   "desc": "250 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p78.svg",
+   "prices": {
+    "yesh": 8,
+    "osher": 8,
+    "rami": 8
+   },
+   "missing": false
+  },
+  {
+   "id": "p79",
+   "name": "טחינה גולמית",
+   "category": "pantry",
+   "desc": "500 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p79.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
+  },
+  {
+   "id": "p80",
+   "name": "חומוס ממרח",
+   "category": "pantry",
+   "desc": "400 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p80.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p81",
+   "name": "זיתים",
+   "category": "pantry",
+   "desc": "צנצנת",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p81.svg",
+   "prices": {
+    "yesh": 14,
+    "osher": 14,
+    "rami": 14
+   },
+   "missing": false
+  },
+  {
+   "id": "p82",
+   "name": "מלפפון חמוץ",
+   "category": "pantry",
+   "desc": "צנצנת",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p82.svg",
+   "prices": {
+    "yesh": 10,
+    "osher": 10,
+    "rami": 10
+   },
+   "missing": false
+  },
+  {
+   "id": "p83",
+   "name": "תירס שימורים",
+   "category": "pantry",
+   "desc": "קופסה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p83.svg",
+   "prices": {
+    "yesh": 7,
+    "osher": 7,
+    "rami": 7
+   },
+   "missing": false
+  },
+  {
+   "id": "p104",
+   "name": "כוסברה",
+   "category": "produce",
+   "desc": "צרור טרי",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p104.svg",
+   "prices": {
+    "yesh": 4,
+    "osher": 4,
+    "rami": 4
+   },
+   "missing": false
+  },
+  {
+   "id": "p105",
+   "name": "פטרוזיליה",
+   "category": "produce",
+   "desc": "צרור טרי",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p105.svg",
+   "prices": {
+    "yesh": 4,
+    "osher": 4,
+    "rami": 4
+   },
+   "missing": false
+  },
+  {
+   "id": "p106",
+   "name": "כרובית קפואה",
+   "category": "frozen",
+   "desc": "אריזת 800 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p106.svg",
+   "prices": {
+    "yesh": 14,
+    "osher": 14,
+    "rami": 14
+   },
+   "missing": false
+  },
+  {
+   "id": "p107",
+   "name": "ברוקולי קפוא",
+   "category": "frozen",
+   "desc": "אריזת 800 גרם",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p107.svg",
+   "prices": {
+    "yesh": 14,
+    "osher": 14,
+    "rami": 14
    },
    "missing": false
   }
