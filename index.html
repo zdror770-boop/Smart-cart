@@ -780,8 +780,7 @@
         }
         #page-title { color: var(--ks-navy) !important; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.01em; }
         #page-subtitle { color: var(--ks-grey-text) !important; font-weight: 600; }
-        #db-status-badge { background: var(--ks-mint-soft) !important; color: var(--ks-navy) !important; border-color: #CDEEDB !important; }
-        #db-status-badge .bg-brand-500 { background: var(--ks-mint-strong) !important; }
+
         #reminder-btn { background: #fff !important; border-color: var(--ks-grey) !important; }
         #reminder-btn svg { color: var(--ks-navy) !important; }
 
@@ -981,8 +980,7 @@
         html.ks-dark .ks-basket-tile{background:linear-gradient(145deg,#173B33,#123128);color:#7FE3A8}
         html.ks-dark #reminder-btn{background:rgba(255,255,255,.08) !important}
         html.ks-dark #reminder-btn svg{color:#DCE9F7 !important}
-        #db-status-badge{padding:5px !important;border-radius:99px !important}
-        #db-status-badge>span:last-child{display:none}
+
 
         /* ===== כפתורים וטפסים ===== */
         input, select, textarea { border-color: var(--ks-grey) !important; }
@@ -1116,8 +1114,6 @@
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 004 0"/></svg>
                         <span id="reminder-label" class="text-[11px] font-bold text-slate-700">חמישי 18:00</span>
                     </button>
-                    <!-- אינדיקטור שמירה ב-IndexedDB -->
-                    <span id="db-status-badge" title="שמירה קבועה ב-IndexedDB פעילה" class="flex items-center gap-1 bg-brand-50 text-brand-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-brand-100"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span><span>שמור</span></span>
                 </div>
                 <button type="button" class="ks-avatar" aria-label="תפריט ופרופיל" onclick="ksOpenMenu()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4.2 4.2 0 100-8.4A4.2 4.2 0 0012 12zM4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg><span class="ks-avatar-menu"><i></i><i></i><i></i></span></button>
             </div>
@@ -1884,12 +1880,6 @@
         async function saveState() {
             const edits = computeEdits(BASE_PRODUCTS, pantry);
             syncActiveList(); const ok = await dbSet('main_state', { edits, shoppingList, shoppingLists, activeListId, reminder, settings });
-            const badge = document.getElementById('db-status-badge');
-            if (badge) {
-                badge.innerHTML = ok
-                    ? `<span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span><span>שמור</span>`
-                    : `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>זמני</span>`;
-            }
             updateStorageStats();
             renderCitySettings();
         }
