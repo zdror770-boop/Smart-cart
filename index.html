@@ -968,6 +968,22 @@
     <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)" href="assets/splash-1206x2622.png">
     <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="assets/splash-1320x2868.png">
 
+
+    <style>
+        /* רקע תמונת פתיחה עדין — כל המסכים חוץ מהגדרות */
+        #ks-app-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#F8F9F7;transition:opacity .45s ease}
+        #ks-app-bg img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;opacity:.30;display:block}
+        #ks-app-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(248,249,247,.10) 0%,rgba(248,249,247,.18) 55%,rgba(248,249,247,.26) 100%)}
+        body.ks-tab-settings #ks-app-bg{opacity:0}
+        body > div.max-w-md > header{position:relative;z-index:20;background:rgba(255,255,255,.86) !important;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+        body > div.max-w-md > main{position:relative;z-index:1}
+        .bg-white{background-color:rgba(255,255,255,.93) !important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+        #pantry-filters{background:rgba(248,249,247,.88) !important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+        html.ks-dark #ks-app-bg{background:#0B1220}
+        html.ks-dark #ks-app-bg img{opacity:.14}
+        html.ks-dark #ks-app-bg::after{background:linear-gradient(180deg,rgba(11,18,32,.45),rgba(11,18,32,.68))}
+        html.ks-dark body > div.max-w-md > header{background:rgba(11,18,32,.88) !important}
+    </style>
     <style>
         /* ===== אייפד ולפטופ ===== */
         @media (min-width: 700px) {
@@ -1008,6 +1024,7 @@
 
     <!-- מסגרת מובייל נקייה מותאמת ל-iPhone -->
     <div class="w-full max-w-md bg-[#F8F9F7] h-[100dvh] flex flex-col relative shadow-2xl sm:my-4 sm:rounded-[2.4rem] sm:border sm:border-slate-200/90 sm:h-[844px] overflow-hidden">
+        <div id="ks-app-bg" aria-hidden="true"><img src="assets/opening.jpg?v=35" alt=""></div>
 
         <!-- כותרת עליונה דינמית -->
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-5 pt-5 pb-3.5">
@@ -2014,6 +2031,7 @@
         setTimeout(()=>ksMoveNavBubble(false),60);
         function switchTab(tab) {
             activeTab = tab;
+            document.body.classList.toggle('ks-tab-settings', tab === 'settings');
             ['home', 'list', 'pantry', 'recipes', 'settings'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
             });
