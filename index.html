@@ -1128,6 +1128,39 @@
         .ks-news-card{display:flex;gap:12px;background:#F2FBF6;border:1px solid #D3F2E0;border-radius:18px;padding:13px}
         html.ks-dark .ks-news-card{background:#122B22;border-color:#1E4636}
     </style>
+    <style>
+        /* v50 white add card + true Liquid Glass bars */
+        .ks-big-missing{background:linear-gradient(180deg,#FFFFFF 0%,#FBFEFC 100%) !important;border:1.5px solid #B9EED3 !important;border-radius:2rem !important;box-shadow:0 18px 40px rgba(18,140,90,.10),0 2px 8px rgba(7,30,74,.05),inset 0 1px 0 #fff !important}
+        .ks-big-missing img{background:transparent !important;border:none !important;border-radius:0 !important;filter:drop-shadow(0 14px 18px rgba(7,80,55,.16))}
+        .ks-big-missing .t{color:#071E4A !important}
+        .ks-big-missing .plus{background:linear-gradient(145deg,#2FE6A8,#12B76A) !important;color:#fff !important;box-shadow:0 10px 22px rgba(18,183,106,.38),inset 0 1px 0 rgba(255,255,255,.55) !important;border:3px solid #fff}
+        html.ks-dark .ks-big-missing{background:linear-gradient(180deg,#16263F,#101E33) !important;border-color:rgba(95,230,168,.35) !important}
+        html.ks-dark .ks-big-missing .t{color:#F8FAFC !important}
+        /* Liquid Glass — shared material */
+        body > div.max-w-md > header,#ks-bottom-nav{
+            background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38) 55%,rgba(255,255,255,.48)) !important;
+            -webkit-backdrop-filter:blur(28px) saturate(210%) brightness(1.06) !important;
+            backdrop-filter:blur(28px) saturate(210%) brightness(1.06) !important;
+            border:1px solid rgba(255,255,255,.75) !important;
+            box-shadow:0 12px 32px rgba(7,30,74,.13),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35) !important;
+        }
+        body > div.max-w-md > header{border-left:none !important;border-right:none !important;border-top:none !important;border-bottom:1px solid rgba(255,255,255,.7) !important;position:relative}
+        body > div.max-w-md > header::after,#ks-bottom-nav::before{
+            content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+            background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(174,245,198,.20) 100%);
+        }
+        #ks-bottom-nav{border-radius:34px !important}
+        #ks-bottom-nav .ks-nav-home .ks-nav-ic{
+            background:linear-gradient(145deg,rgba(0,220,230,.92),rgba(0,201,183,.88) 55%,rgba(47,230,168,.92)) !important;
+            -webkit-backdrop-filter:blur(14px) saturate(200%);backdrop-filter:blur(14px) saturate(200%);
+            box-shadow:0 12px 26px rgba(0,180,200,.42),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -10px 18px rgba(0,110,130,.22) !important;
+        }
+        html.ks-dark body > div.max-w-md > header,html.ks-dark #ks-bottom-nav{
+            background:linear-gradient(180deg,rgba(38,58,92,.55),rgba(18,32,56,.42) 55%,rgba(24,42,70,.5)) !important;
+            border-color:rgba(255,255,255,.22) !important;
+            box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12) !important;
+        }
+    </style>
 </head>
 <body class="bg-[#F8F9F7] text-slate-900 min-h-screen flex justify-center">
     <div id="ks-splash" aria-hidden="true"><img src="assets/opening.jpg?v=35" alt="" fetchpriority="high"></div>
@@ -3422,6 +3455,7 @@
 
         // ===== v49: פרופיל, התראות מה חדש =====
         const KS_NEWS = [
+            { id: 'v50', title: 'מראה נקי וזכוכית', text: 'כרטיס הוספה לבן עם מסגרת מנטה עדינה, ושורות Liquid Glass למעלה ולמטה.' },
             { id: 'v49', title: 'בית ירוק ופרופיל אישי', text: 'כפתור ההוספה במנטה, פרופיל עם תמונה בלחיצה למעלה, ופעמון עם כל מה שחדש.' },
             { id: 'v48', title: 'שורות קומפקטיות', text: 'שורה עליונה צמודה למעלה וניווט תחתון צמוד למטה, בלי לגנוב מקום.' },
             { id: 'v44', title: 'בית מינימלי חדש', text: 'כפתור גדול להוספה לרשימה, רשימת קניות והמזווה שלי.' },
