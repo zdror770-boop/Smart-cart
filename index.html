@@ -832,7 +832,7 @@
         #ks-drawer.open{visibility:visible}
         #ks-drawer .ks-scrim{position:absolute;inset:0;background:rgba(7,30,74,.45);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
         #ks-drawer.open .ks-scrim{opacity:1}
-        #ks-drawer .ks-panel{position:absolute;top:0;right:0;height:100%;width:min(300px,84vw);background:#fff;border-radius:26px 0 0 26px;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px 24px;transform:translateX(105%);transition:transform .3s cubic-bezier(.32,.72,.24,1);box-shadow:-18px 0 50px rgba(7,30,74,.25);overflow-y:auto}
+        #ks-drawer .ks-panel{position:absolute;top:0;left:0;height:100%;width:min(300px,84vw);background:#fff;border-radius:0 26px 26px 0;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px 24px;transform:translateX(-105%);transition:transform .3s cubic-bezier(.32,.72,.24,1);box-shadow:18px 0 50px rgba(7,30,74,.25);overflow-y:auto}
         #ks-drawer.open .ks-panel{transform:none}
         html.ks-dark #ks-drawer .ks-panel{background:#16213A}
         .ks-menu-item{width:100%;display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:16px;font-weight:800;font-size:.95rem;color:var(--ks-navy-text);text-align:right;transition:background .15s,transform .15s}
@@ -1010,7 +1010,7 @@
     <style>
         /* רקע תמונת פתיחה עדין — כל המסכים חוץ מהגדרות */
         #ks-app-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#F8F9F7;transition:opacity .45s ease}
-        #ks-app-bg img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;opacity:.30;display:block}
+        #ks-app-bg img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center bottom;opacity:.30;display:block}
         #ks-app-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(248,249,247,.10) 0%,rgba(248,249,247,.18) 55%,rgba(248,249,247,.26) 100%)}
         body.ks-tab-settings #ks-app-bg{opacity:0}
         body > div.max-w-md > header{position:relative;z-index:20;background:rgba(255,255,255,.86) !important;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
@@ -1062,12 +1062,11 @@
 
     <!-- מסגרת מובייל נקייה מותאמת ל-iPhone -->
     <div class="w-full max-w-md bg-[#F8F9F7] h-[100dvh] flex flex-col relative shadow-2xl sm:my-4 sm:rounded-[2.4rem] sm:border sm:border-slate-200/90 sm:h-[844px] overflow-hidden">
-        <div id="ks-app-bg" aria-hidden="true"><img src="assets/opening.jpg?v=35" alt=""></div>
+        <div id="ks-app-bg" aria-hidden="true"><img src="assets/app-bg.svg?v=44" alt=""></div>
 
         <!-- כותרת עליונה דינמית -->
         <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/70 px-5 pt-5 pb-3.5">
             <div class="flex items-center justify-between gap-2">
-                <button type="button" class="ks-burger" aria-label="תפריט" onclick="ksOpenMenu()"><span></span><span></span><span></span></button>
                 <img src="assets/icon-maskable-512.png" alt="קל-סל" class="ks-logo">
                 <div class="flex-1 min-w-0">
                     <h1 id="page-title" class="text-2xl font-extrabold tracking-tight text-slate-900">הגדרות</h1>
@@ -1084,6 +1083,7 @@
                     <!-- אינדיקטור שמירה ב-IndexedDB -->
                     <span id="db-status-badge" title="שמירה קבועה ב-IndexedDB פעילה" class="flex items-center gap-1 bg-brand-50 text-brand-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-brand-100"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span><span>שמור</span></span>
                 </div>
+                <button type="button" class="ks-burger" aria-label="תפריט" onclick="ksOpenMenu()"><span></span><span></span><span></span></button>
             </div>
 
             <!-- פס התקדמות (מוצג במסך רשימת קניות) -->
@@ -1108,11 +1108,11 @@
             <section id="tab-home" class="space-y-4 animate-fade-up">
                 <div class="ks-home-greet">
                     <div class="g" id="home-greeting">שלום</div>
-                    <h2>מה חסר בבית?</h2>
+                    <h2>מה נוסיף היום?</h2>
                 </div>
                 <button type="button" id="missing-open-btn" class="ks-big-missing">
                     <img src="assets/icon-maskable-512.png" alt="עגלת קל-סל" style="border-radius:28px">
-                    <div class="t">חסר לי</div>
+                    <div class="t">להוסיף לרשימה</div>
                     <span class="plus">+</span>
                 </button>
                 <div class="ks-home-sub">לחיצה אחת — וזה ברשימה</div>
@@ -1395,7 +1395,7 @@
                 <button type="button" class="ks-menu-item" onclick="ksMenuGo('list')"><span class="ic">🧾</span>רשימת קניות והשוואת מחירים</button>
                 <button type="button" class="ks-menu-item" onclick="ksMenuGo('pantry')"><span class="ic">🧺</span>המזווה שלי</button>
                 <button type="button" class="ks-menu-item" onclick="ksMenuGo('recipes')"><span class="ic">🍳</span>מתכונים</button>
-                <button type="button" class="ks-menu-item" onclick="ksCloseMenu();document.getElementById('missing-open-btn').click()"><span class="ic">➕</span>חסר לי מוצר</button>
+                <button type="button" class="ks-menu-item" onclick="ksCloseMenu();document.getElementById('missing-open-btn').click()"><span class="ic">➕</span>להוסיף מוצר לרשימה</button>
                 <button type="button" class="ks-menu-item" onclick="ksMenuGo('settings')"><span class="ic">⚙️</span>הגדרות</button>
             </div>
         </div>
@@ -1409,7 +1409,7 @@
         <div id="missing-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
             <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-3 animate-fade-up max-h-[85dvh] flex flex-col">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-base font-extrabold text-slate-900">מה חסר בבית?</h3>
+                    <h3 class="text-base font-extrabold text-slate-900">מה נוסיף היום?</h3>
                     <button type="button" id="missing-close-btn" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
                 </div>
                 <input id="missing-search" type="text" placeholder="חפש מוצר..." class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
@@ -2212,7 +2212,7 @@
                         <span class="block text-sm font-extrabold text-slate-900 truncate">${p.name}</span>
                         <span class="block text-[11px] font-medium text-slate-400 truncate">${p.desc || ''}</span>
                     </span>
-                    <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${inList ? 'bg-brand-50 text-brand-700' : 'bg-[#071E4A] text-white'}">${inList ? 'ברשימה ✓' : '+ חסר לי'}</span>`;
+                    <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full ${inList ? 'bg-brand-50 text-brand-700' : 'bg-[#071E4A] text-white'}">${inList ? 'ברשימה ✓' : '+ להוסיף'}</span>`;
                 row.addEventListener('click', () => {
                     if (inList) { showToast(`"${p.name}" כבר ברשימת הקניות`); return; }
                     togglePantryItem(p.id);
@@ -2714,7 +2714,7 @@
             document.getElementById('recipe-list').innerHTML=list.length? list.map(r=>{ const miss=recipeMissing(r).length; return `
                 <button type="button" onclick="openRecipe(${r.id})" class="w-full bg-white dynamic-card p-4 shadow-card border border-slate-200/80 text-right active:scale-[0.99] transition-all">
                     <div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-slate-900">${r.name}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${miss===0?'bg-emerald-50 text-emerald-600':'bg-amber-50 text-amber-600'}">${miss===0?'אפשר להכין עכשיו':'חסרים '+miss+' מצרכים'}</span></div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${miss===0?'bg-emerald-50 text-emerald-600':'bg-amber-50 text-amber-600'}">${miss===0?'אפשר להכין עכשיו':'להוסיף '+miss+' מצרכים'}</span></div>
                     <div class="text-[11px] font-semibold text-slate-400 mt-1">${r.cat} • ${r.kosher} • ${r.minutes} דקות • ${r.base} סועדים</div>
                 </button>`}).join('')
                 : '<div class="bg-white dynamic-card p-5 text-center text-sm font-semibold text-slate-500 border border-slate-200/80">לא נמצא מתכון כזה בספר. נסה חיפוש אחר.</div>';
@@ -2726,7 +2726,7 @@
             const r=RECIPE_BOOK[openRecipeId]; if(!r) return;
             const scale=servings/r.base; const miss=recipeMissing(r);
             const ing=r.ingredients.map(([pid,qty,unit])=>{ const it=pantry.find(x=>x.id===pid); const have=it&&!it.missing;
-                return `<li class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-slate-800">${it?it.name:pid} <span class="text-slate-400 font-medium">· ${fmtQty(qty*scale)} ${unit}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${have?'bg-emerald-50 text-emerald-600':'bg-rose-50 text-rose-500'}">${have?'יש בבית':'חסר'}</span></li>`}).join('');
+                return `<li class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-slate-800">${it?it.name:pid} <span class="text-slate-400 font-medium">· ${fmtQty(qty*scale)} ${unit}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${have?'bg-emerald-50 text-emerald-600':'bg-rose-50 text-rose-500'}">${have?'יש בבית':'להוסיף'}</span></li>`}).join('');
             document.getElementById('recipe-detail').innerHTML=`
                 <div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900">${r.name}</h3>
                 <span class="text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full">${r.kosher} • ${r.minutes} דקות</span></div>
@@ -2739,7 +2739,7 @@
                 <h4 class="text-xs font-bold text-slate-500">מצרכים</h4><ul class="space-y-1.5">${ing}</ul>
                 <h4 class="text-xs font-bold text-slate-500">אופן ההכנה</h4>
                 <ol class="space-y-1.5">${r.steps.map((st,i)=>`<li class="flex gap-2 text-sm text-slate-700 leading-relaxed"><span class="font-extrabold text-brand-600 shrink-0">${i+1}.</span><span>${st}</span></li>`).join('')}</ol>
-                ${miss.length?`<button type="button" onclick="addRecipeMissing()" class="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-[0.98]">הוסף ${miss.length} מצרכים חסרים לרשימה</button>`:'<div class="text-center text-sm font-bold text-emerald-600">יש בבית את כל המצרכים 🎉</div>'}`;
+                ${miss.length?`<button type="button" onclick="addRecipeMissing()" class="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-[0.98]">הוסף ${miss.length} מצרכים לרשימה</button>`:'<div class="text-center text-sm font-bold text-emerald-600">יש בבית את כל המצרכים 🎉</div>'}`;
             document.getElementById('recipe-detail').classList.remove('hidden');
         }
         function changeServings(d){ servings=Math.min(20,Math.max(1,servings+d)); renderRecipeDetail(); }
@@ -2748,7 +2748,7 @@
             recipeMissing(r).forEach(([pid])=>{ const it=pantry.find(x=>x.id===pid); if(!it) return;
                 if(!shoppingList.some(i=>i.pantryId===pid && i.recipeTag===r.name))
                     shoppingList.unshift({id:'rc_'+Date.now()+'_'+pid,pantryId:pid,name:it.name,category:it.category,qty:1,qtyText:it.desc||'יח׳',recipeTag:r.name,collected:false}); });
-            saveState(); showToast('החסרים נוספו לרשימה'); switchTab('list');
+            saveState(); showToast('המצרכים נוספו לרשימה'); switchTab('list');
         }
         document.getElementById('recipe-search').addEventListener('input',e=>{ recipeQuery=e.target.value.trim(); renderRecipes(); });
         document.getElementById('recipe-only-home').addEventListener('change',e=>{ recipeOnlyHome=e.target.checked; renderRecipes(); });
