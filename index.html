@@ -1136,6 +1136,8 @@
         .ks-big-missing .plus{background:linear-gradient(145deg,#2FE6A8,#12B76A) !important;color:#fff !important;box-shadow:0 10px 22px rgba(18,183,106,.38),inset 0 1px 0 rgba(255,255,255,.55) !important;border:3px solid #fff}
         html.ks-dark .ks-big-missing{background:linear-gradient(180deg,#16263F,#101E33) !important;border-color:rgba(95,230,168,.35) !important}
         html.ks-dark .ks-big-missing .t{color:#F8FAFC !important}
+        .ks-home-card{border:1.5px solid #B9EED3 !important;box-shadow:0 14px 32px rgba(18,140,90,.10),0 2px 8px rgba(7,30,74,.05),inset 0 1px 0 #fff !important}
+        html.ks-dark .ks-home-card{border-color:rgba(95,230,168,.35) !important}
         /* Liquid Glass — shared material */
         body > div.max-w-md > header,#ks-bottom-nav{
             background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.38) 55%,rgba(255,255,255,.48)) !important;
@@ -1220,7 +1222,7 @@
                     <h2>מה נוסיף היום?</h2>
                 </div>
                 <button type="button" id="missing-open-btn" class="ks-big-missing">
-                    <img src="assets/cart-mint.svg?v=49" alt="עגלת קל-סל">
+                    <img src="assets/cart-mint.svg?v=51" alt="עגלת קל-סל">
                     <div class="t">להוסיף לרשימה</div>
                     <span class="plus">+</span>
                 </button>
@@ -3455,6 +3457,7 @@
 
         // ===== v49: פרופיל, התראות מה חדש =====
         const KS_NEWS = [
+            { id: 'v51', title: 'עגלה מתוקנת', text: 'גלגלי העגלה תוקנו, ומסגרת מנטה עדינה גם לכרטיסי הרשימה והמזווה.' },
             { id: 'v50', title: 'מראה נקי וזכוכית', text: 'כרטיס הוספה לבן עם מסגרת מנטה עדינה, ושורות Liquid Glass למעלה ולמטה.' },
             { id: 'v49', title: 'בית ירוק ופרופיל אישי', text: 'כפתור ההוספה במנטה, פרופיל עם תמונה בלחיצה למעלה, ופעמון עם כל מה שחדש.' },
             { id: 'v48', title: 'שורות קומפקטיות', text: 'שורה עליונה צמודה למעלה וניווט תחתון צמוד למטה, בלי לגנוב מקום.' },
