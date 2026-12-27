@@ -912,7 +912,6 @@
         input:focus, select:focus, textarea:focus { border-color: var(--ks-navy) !important; --tw-ring-color: rgba(174,245,198,.65) !important; }
         #toast { background: var(--ks-navy) !important; }
         #ai-loading .border-t-brand-500 { border-top-color: var(--ks-navy) !important; }
-        #ai-recipe-badge { background: var(--ks-mint-soft) !important; color: var(--ks-navy) !important; }
         #add-missing-to-list-btn { background: var(--ks-mint) !important; color: var(--ks-navy) !important; }
         #add-missing-to-list-btn:hover { background: var(--ks-mint-strong) !important; }
         #export-html-btn { background: var(--ks-mint) !important; color: var(--ks-navy) !important; }
@@ -1091,9 +1090,9 @@
                         <div class="text-[11px] font-bold text-brand-600 mt-0.5">מוצרים להוספה מהירה</div>
                     </button>
                     <button type="button" onclick="switchTab('recipes')" class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 text-right active:scale-[0.98] transition-all">
-                        <div class="text-[11px] font-bold text-slate-400">מתכונים AI</div>
+                        <div class="text-[11px] font-bold text-slate-400">מתכונים</div>
                         <div class="text-2xl font-extrabold text-slate-900 mt-1">מה מבשלים?</div>
-                        <div class="text-[11px] font-bold text-brand-600 mt-0.5">הדבק מתכון — נחשב מה חסר</div>
+                        <div class="text-[11px] font-bold text-brand-600 mt-0.5">39 מתכונים, לפי מה שיש בבית</div>
                     </button>
                     <button type="button" onclick="document.getElementById('missing-open-btn').click()" class="bg-[#071E4A] dynamic-card p-4 shadow-card text-right active:scale-[0.98] transition-all">
                         <div class="text-[11px] font-bold text-[#AEF5C6]">דיווח מהיר</div>
@@ -1173,75 +1172,18 @@
                 <div id="pantry-grid" class="grid gap-2.5 grid-cols-2"></div>
             </section>
 
-            <!-- ================================= -->
-            <!-- מסך 3: מתכונים וחישוב חסרים עם AI -->
-            <!-- ================================= -->
+            <!-- מסך 3: ספר מתכונים -->
             <section id="tab-recipes" class="hidden space-y-4">
-                <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <label for="recipe-input" class="text-sm font-bold text-slate-800">מה בא לך לאכול? כתוב שם מנה או הדבק מתכון</label>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="fillSampleRecipe('shakshuka')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">שקשוקה</button>
-                            <button type="button" onclick="fillSampleRecipe('chicken')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">עוף ופתיתים</button>
-                            <button type="button" onclick="fillSampleRecipe('pasta')" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full transition-colors">פסטה</button>
-                        </div>
-                    </div>
-
-                    <textarea id="recipe-input" rows="4" placeholder="לדוגמה: שקשוקה / פסטה / שניצל — או הדבק מתכון מלא" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl p-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 resize-none transition-all placeholder:text-slate-400"></textarea>
-
-                    <div class="flex items-center justify-between bg-[#F8F9FA] rounded-2xl px-3.5 py-2.5 border border-slate-200/60">
-                        <div>
-                            <div class="text-xs font-bold text-slate-700">מספר סועדים</div>
-                            <div class="text-[11px] text-slate-400">הכמויות יחושבו אוטומטית</div>
-                        </div>
-                        <div class="flex items-center gap-3 bg-white rounded-xl px-1.5 py-1 shadow-sm border border-slate-200/70">
-                            <button type="button" id="servings-minus" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600 active:scale-90">−</button>
-                            <span id="servings-count" class="text-sm font-extrabold text-slate-900 w-5 text-center">4</span>
-                            <button type="button" id="servings-plus" class="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600 active:scale-90">+</button>
-                        </div>
-                    </div>
-
-                    <button type="button" id="analyze-recipe-btn" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
-                        <span>צור מתכון מלא + בדוק מה חסר</span>
-                    </button>
+                <div class="bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3">
+                    <div class="text-sm font-extrabold text-slate-900">ספר המתכונים של קל־סל</div>
+                    <div class="text-xs text-slate-500">39 מתכונים ביתיים אמיתיים, עם כמויות והוראות. מסודרים לפי מה שיש בבית.</div>
+                    <input id="recipe-search" type="search" placeholder="חיפוש מתכון או מצרך, למשל: עוף, טונה, פסטה" class="w-full bg-[#F8F9FA] border border-slate-200 rounded-2xl px-3.5 py-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+                    <div id="recipe-cats" class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700"><input id="recipe-only-home" type="checkbox" class="w-4 h-4"> רק מתכונים שאפשר להכין ממה שיש בבית</label>
                 </div>
-
-                <div id="ai-loading" class="hidden bg-white dynamic-card p-8 shadow-card border border-slate-200/80 text-center space-y-3">
-                    <div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-100 border-t-brand-500 animate-spin"></div>
-                    <p class="text-sm font-bold text-slate-800 animate-pulse-soft">מצליב מצרכים מול המזווה שלך...</p>
-                    <p class="text-xs text-slate-400">מחשב כמויות ועלות משוערת לפי מספר הסועדים</p>
-                </div>
-
-                <div id="ai-recipe-card" class="hidden bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-2.5"></div>
-                <div id="ai-results" class="hidden space-y-4 animate-fade-up">
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between px-1">
-                            <h3 class="text-xs font-bold text-slate-500">חסר להכנה</h3>
-                            <span id="ai-recipe-badge" class="text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full"></span>
-                        </div>
-                        <div id="ai-missing-list" class="space-y-2"></div>
-                    </div>
-
-                    <div id="ai-owned-wrapper" class="bg-white/90 rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5">
-                        <h3 class="text-xs font-bold text-slate-400">יש כבר בבית (לא יתווסף לרשימה)</h3>
-                        <p id="ai-owned-list" class="text-xs font-medium text-slate-500 leading-relaxed"></p>
-                    </div>
-
-                    <button type="button" id="add-missing-to-list-btn" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-sm shadow-card-selected transition-all flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                        <span>הוסף את כל החסרים לרשימה</span>
-                    </button>
-                </div>
+                <div id="recipe-list" class="space-y-2.5"></div>
+                <div id="recipe-detail" class="hidden bg-white dynamic-card p-4 shadow-card border border-slate-200/80 space-y-3"></div>
             </section>
-
-            <!-- ================================= -->
-            <!-- מסך 4: עיצוב, גיבוי וייצוא האפליקציה -->
-            <!-- ================================= -->
             <section id="tab-settings" class="space-y-4 animate-fade-up">
                 <!-- שיתוף האפליקציה -->
                 <div class="bg-[#071E4A] dynamic-card p-4 shadow-card space-y-3">
@@ -2071,8 +2013,8 @@
                 reminderBtn.classList.add('hidden');
                 compareBar.classList.add('hidden');
             } else if (tab === 'recipes') {
-                title.textContent = 'מתכונים AI';
-                sub.textContent = 'הדבק מתכון וקבל רק את מה שחסר';
+                title.textContent = 'מתכונים';
+                sub.textContent = 'ספר מתכונים ביתי, לפי מה שיש בבית'; renderRecipes();
                 progress.classList.add('hidden');
                 reminderBtn.classList.add('hidden');
                 compareBar.classList.add('hidden');
@@ -2658,186 +2600,62 @@
         });
 
         // =========================================
-        // מסך 3: סימולציית AI לניתוח מתכון
+        // מסך 3: ספר מתכונים אמיתי
         // =========================================
-        const RECIPE_BOOK = [
-            { keys:['שקשוקה'], name:'שקשוקה', time:'25 דקות', ingredients:[['עגבניות','6 עגבניות בשלות'],['ביצים','6 ביצים'],['בצל','בצל אחד גדול'],['פלפל חריף','פלפל חריף אחד'],['רסק עגבניות','2 כפות רסק'],['שמן זית','3 כפות שמן זית']], steps:['מחממים שמן זית במחבת רחבה ומטגנים בצל קצוץ עד הזהבה.','מוסיפים פלפל חריף ועגבניות קצוצות, מבשלים 10 דקות עד שהרוטב מסמיך.','מערבבים רסק, מלח ופפריקה, טועמים ומתקנים.','יוצרים גומות ברוטב ושוברים לתוכן את הביצים.','מכסים ומבשלים 6–8 דקות, עד שהחלבון מתייצב והחלמון עוד רך. מגישים עם לחם.'] },
-            { keys:['פסטה','ספגטי'], name:'פסטה ברוטב עגבניות', time:'20 דקות', ingredients:[['פסטה','500 גרם פסטה'],['רסק עגבניות','קופסת רסק קטנה'],['בצל','בצל אחד'],['שמן זית','3 כפות שמן זית'],['עגבניות','3 עגבניות']], steps:['מבשלים פסטה במים מומלחים לפי ההוראות, שומרים כוס ממי הבישול.','מטגנים בצל בשמן זית, מוסיפים עגבניות קצוצות ורסק ומבשלים 8 דקות.','מוסיפים מעט ממי הבישול, מלח ופלפל, ומערבבים את הפסטה ברוטב.','מגישים מיד.'] },
-            { keys:['עוף','פתיתים'], name:'עוף ופתיתים בתבנית', time:'50 דקות', ingredients:[['חזה עוף חבד','4 חזות עוף'],['פתיתים','2 כוסות פתיתים'],['גזר','2 גזרים'],['בצל','בצל אחד'],['תפו״א אדום','3 תפוחי אדמה'],['שמן קנולה','3 כפות שמן']], steps:['מחממים תנור ל־200 מעלות.','מטגנים בצל וגזר, מוסיפים פתיתים ומערבבים דקה.','מעבירים לתבנית, מוסיפים 3 כוסות מים רותחים, מלח ופלפל.','מניחים מעל את העוף ותפוחי האדמה, מזליפים שמן ומתבלים.','אופים מכוסה 30 דקות ועוד 10 דקות ללא כיסוי.'] },
-            { keys:['אורז','מג׳דרה','מגדרה'], name:'אורז עם ירקות', time:'35 דקות', ingredients:[['אורז','2 כוסות אורז'],['בצל','בצל אחד'],['גזר','2 גזרים'],['שמן קנולה','3 כפות שמן']], steps:['מטגנים בצל וגזר מגורר עד ריכוך.','מוסיפים אורז שטוף ומטגנים דקה.','מוסיפים 3.5 כוסות מים רותחים ומלח, מכסים ומבשלים על אש קטנה 18 דקות.','מכבים ומשאירים מכוסה 10 דקות, מפרידים במזלג.'] },
-            { keys:['חביתה','אומלט'], name:'חביתת ירק', time:'10 דקות', ingredients:[['ביצים','4 ביצים'],['פטרוזיליה','חופן פטרוזיליה קצוצה'],['בצל','חצי בצל'],['שמן קנולה','כף שמן']], steps:['טורפים ביצים עם מלח ופלפל, מערבבים ירק ובצל קצוץ.','מחממים שמן במחבת ויוצקים את התערובת.','מבשלים על אש בינונית עד שהתחתית מזהיבה, הופכים לדקה נוספת.'] },
-            { keys:['סלט'], name:'סלט ישראלי', time:'10 דקות', ingredients:[['עגבניות','4 עגבניות'],['מלפפונים','4 מלפפונים'],['בצל','חצי בצל'],['שמן זית','2 כפות שמן זית']], steps:['קוצצים עגבניות ומלפפונים לקוביות קטנות.','מוסיפים בצל קצוץ דק, שמן זית, מיץ לימון ומלח.','מערבבים ומגישים מיד.'] },
-            { keys:['טונה'], name:'סלט טונה', time:'10 דקות', ingredients:[['טונה','2 קופסאות טונה'],['ביצים','2 ביצים קשות'],['מלפפונים','2 מלפפונים'],['בצל','חצי בצל']], steps:['מסננים את הטונה ומפוררים לקערה.','מוסיפים ביצים קצוצות, מלפפון ובצל קצוצים.','מתבלים במלח, פלפל ומעט לימון, מערבבים.'] },
-            { keys:['שניצל'], name:'שניצל ביתי', time:'30 דקות', ingredients:[['חזה עוף חבד','4 חזות עוף פרוסים'],['ביצים','2 ביצים'],['קמח','חצי כוס קמח'],['שמן קנולה','שמן לטיגון']], steps:['טורפים ביצים עם מלח ופלפל.','טובלים כל שניצל בקמח, אחר כך בביצה, ושוב בקמח מתובל.','מטגנים בשמן חם 3–4 דקות מכל צד עד הזהבה.','מוציאים לנייר סופג ומגישים.'] },
-            { keys:['מרק'], name:'מרק ירקות', time:'45 דקות', ingredients:[['גזר','3 גזרים'],['תפו״א אדום','3 תפוחי אדמה'],['בצל','בצל אחד'],['ברוקולי קפוא','כוס פרחים'],['שמן קנולה','2 כפות שמן']], steps:['מטגנים בצל עד שקיפות.','מוסיפים ירקות חתוכים ומטגנים 5 דקות.','מוסיפים 2 ליטר מים, מלח ופלפל, מביאים לרתיחה.','מבשלים על אש קטנה 30 דקות עד שהירקות רכים.'] },
-            { keys:['פנקייק','חביתיות'], name:'פנקייק', time:'15 דקות', ingredients:[['קמח','2 כוסות קמח'],['חלב','כוס וחצי חלב'],['ביצים','2 ביצים'],['סודה לשתייה','כפית אבקת אפייה/סודה'],['ממרח שוקולד','להגשה']], steps:['מערבבים קמח, סודה, סוכר ומלח.','מוסיפים חלב וביצים וטורפים לבלילה חלקה.','מטגנים מצקת בלילה במחבת משומנת עד בועות, הופכים לדקה.','מגישים עם ממרח שוקולד.'] },
-            { keys:['טוסט','גבינה צהובה'], name:'טוסט גבינה', time:'8 דקות', ingredients:[['גבינה צהובה','4 פרוסות גבינה צהובה'],['טורטיות','2 טורטיות או לחם'],['עגבניות','עגבנייה אחת']], steps:['מניחים גבינה ועגבנייה פרוסה על הטורטייה ומקפלים.','קולים במחבת יבשה או בטוסטר עד שהגבינה נמסה והחוץ פריך.'] },
-            { keys:['קציצות','בשר'], name:'קציצות עוף ברוטב', time:'45 דקות', ingredients:[['חזה עוף חבד','500 גרם עוף טחון/קצוץ'],['בצל','בצל אחד'],['ביצים','ביצה אחת'],['רסק עגבניות','3 כפות רסק'],['עגבניות','4 עגבניות']], steps:['מערבבים עוף, בצל מגורר, ביצה, מלח ופלפל, יוצרים קציצות.','מטגנים קלות מכל הצדדים ומוציאים.','מבשלים עגבניות ורסק לרוטב, מחזירים קציצות ומבשלים 20 דקות.'] }
-        ];
-
-        function findRecipe(text) {
-            return RECIPE_BOOK.find(r => r.keys.some(k => text.includes(k))) || null;
+        const RECIPE_BOOK = [["שקשוקה", "עיקריות", "פרווה", 25, 4, [["p1", 6, "עגבניות"], ["p12", 6, "ביצים"], ["p3", 1, "בצל גדול"], ["p54", 1, "פלפל אדום"], ["p6", 0.5, "פלפל חריף"], ["p55", 3, "שיני שום"], ["p35", 2, "כפות רסק עגבניות"], ["p29", 3, "כפות שמן זית"]], ["מחממים שמן במחבת רחבה, מטגנים בצל ופלפל קצוצים 7 דקות עד ריכוך.", "מוסיפים שום, עגבניות קצוצות ורסק. מבשלים 12 דקות על אש בינונית עד רוטב סמיך, מתבלים במלח, פפריקה וכמון.", "יוצרים גומות, שוברים פנימה ביצים, מכסים ומבשלים 6–8 דקות עד חלבון יציב וחלמון רך.", "מגישים מיד עם לחם."]], ["פסטה ברוטב עגבניות", "עיקריות", "פרווה", 25, 4, [["p25", 500, "גרם פסטה"], ["p1", 4, "עגבניות"], ["p35", 3, "כפות רסק עגבניות"], ["p3", 1, "בצל"], ["p55", 3, "שיני שום"], ["p29", 3, "כפות שמן זית"]], ["מבשלים פסטה במים מומלחים לפי ההוראות עד אל דנטה, שומרים כוס ממי הבישול.", "מטגנים בצל בשמן זית 5 דקות, מוסיפים שום, עגבניות קצוצות ורסק, מבשלים 10 דקות.", "מוסיפים חצי כוס ממי הבישול, מלח ופלפל. מערבבים פסטה מסוננת ברוטב דקה ומגישים."]], ["פסטה שמנת וגבינה", "עיקריות", "חלבי", 20, 4, [["p25", 500, "גרם פסטה"], ["p58", 250, "מ״ל שמנת מתוקה"], ["p65", 100, "גרם מוצרלה מגורדת"], ["p60", 30, "גרם חמאה"], ["p55", 2, "שיני שום"], ["p11", 0.5, "כוס חלב"]], ["מבשלים פסטה במים מומלחים, שומרים כוס ממי הבישול.", "ממיסים חמאה, מטגנים שום חצי דקה, מוסיפים שמנת וחלב ומביאים לסף רתיחה.", "מוסיפים מוצרלה ומערבבים עד המסה, מתבלים במלח, פלפל ואגוז מוסקט אם יש.", "מערבבים פסטה ברוטב עם מעט ממי הבישול עד ציפוי מבריק."]], ["שניצל עוף פריך", "עיקריות", "בשרי", 35, 4, [["p67", 600, "גרם שניצל עוף"], ["p12", 2, "ביצים"], ["p34", 0.5, "כוס קמח"], ["p28", 1, "כוס שמן לטיגון"], ["p78", 1, "כף חרדל"]], ["טורפים ביצים עם חרדל, מלח ופלפל. שמים קמח מתובל בצלחת נפרדת.", "טובלים כל שניצל בקמח, בביצה, ושוב בקמח, מהדקים היטב.", "מטגנים בשמן חם (170 מעלות) 3 דקות מכל צד עד זהוב ופריך.", "מוציאים לרשת או נייר סופג, מגישים עם לימון."]], ["כרעיים עוף בתנור עם תפוחי אדמה", "עיקריות", "בשרי", 75, 4, [["p21", 4, "כרעיים עוף"], ["p4", 6, "תפוחי אדמה"], ["p3", 2, "בצלים"], ["p55", 6, "שיני שום"], ["p29", 4, "כפות שמן זית"], ["p50", 1, "לימון"]], ["מחממים תנור ל־200 מעלות. חותכים תפוחי אדמה ובצל לרבעים.", "מערבבים בתבנית עם שמן, שום, מלח, פפריקה וכורכום. מניחים עוף מעל וסוחטים לימון.", "אופים 45 דקות, הופכים תפוחי אדמה, אופים עוד 20 דקות עד עוף זהוב ומוכן."]], ["עוף שלם צלוי", "שבת", "בשרי", 90, 6, [["p68", 1, "עוף שלם"], ["p4", 6, "תפוחי אדמה"], ["p5", 4, "גזרים"], ["p3", 2, "בצלים"], ["p29", 4, "כפות שמן זית"], ["p50", 1, "לימון"]], ["מחממים תנור ל־190 מעלות. מתבלים עוף במלח, פלפל, פפריקה ושמן, מכניסים לימון חצוי פנימה.", "מפזרים ירקות חתוכים בתבנית, מניחים עוף מעל.", "צולים כשעה ורבע, משקים במיצים באמצע, עד שהעור זהוב והמיץ צלול.", "מניחים 10 דקות לפני חיתוך."]], ["קציצות בשר ברוטב עגבניות", "עיקריות", "בשרי", 60, 5, [["p66", 500, "גרם בשר טחון"], ["p3", 2, "בצלים"], ["p12", 1, "ביצה"], ["p105", 0.5, "צרור פטרוזיליה"], ["p1", 4, "עגבניות"], ["p35", 3, "כפות רסק עגבניות"], ["p29", 3, "כפות שמן זית"]], ["מערבבים בשר, בצל מגורר, ביצה, פטרוזיליה קצוצה, מלח ופלפל. יוצרים כ־20 קציצות.", "מטגנים קלות מכל הצדדים ומוציאים.", "מטגנים בצל שני, מוסיפים עגבניות, רסק וכוס מים, מבשלים 10 דקות.", "מחזירים קציצות, מכסים ומבשלים 25 דקות על אש קטנה."]], ["קציצות הודו ואורז", "עיקריות", "בשרי", 55, 5, [["p71", 500, "גרם הודו טחון"], ["p26", 0.5, "כוס אורז"], ["p3", 1, "בצל"], ["p12", 1, "ביצה"], ["p1", 4, "עגבניות"], ["p35", 2, "כפות רסק עגבניות"]], ["מערבבים הודו, אורז שטוף, בצל מגורר, ביצה ותבלינים. יוצרים קציצות.", "מבשלים עגבניות קצוצות, רסק ו־2 כוסות מים 10 דקות.", "מכניסים קציצות לרוטב הרותח, מכסים ומבשלים 35 דקות על אש קטנה."]], ["חזה עוף במרינדה", "עיקריות", "בשרי", 30, 4, [["p20", 600, "גרם חזה עוף"], ["p50", 1, "לימון"], ["p55", 3, "שיני שום"], ["p29", 3, "כפות שמן זית"], ["p78", 1, "כף חרדל"]], ["מערבבים מיץ לימון, שום כתוש, שמן, חרדל, מלח ופלפל. משרים עוף 20 דקות לפחות.", "צורבים במחבת חמה 5–6 דקות מכל צד עד מוכן לגמרי.", "מניחים 5 דקות, פורסים ומגישים."]], ["דג מרוקאי חריף", "שבת", "פרווה", 40, 4, [["p22", 4, "נתחי דג"], ["p54", 2, "פלפלים אדומים"], ["p1", 3, "עגבניות"], ["p55", 6, "שיני שום"], ["p6", 1, "פלפל חריף"], ["p104", 1, "צרור כוסברה"], ["p29", 4, "כפות שמן זית"]], ["מטגנים פלפל רצועות ושום בשמן 5 דקות.", "מוסיפים עגבניות, פלפל חריף, פפריקה, כמון וחצי כוס מים, מבשלים 10 דקות.", "מניחים דג ברוטב, מפזרים כוסברה, מכסים ומבשלים 12 דקות עד שהדג מתפרק בקלות."]], ["סלמון בתנור", "עיקריות", "פרווה", 25, 4, [["p69", 4, "נתחי סלמון"], ["p50", 1, "לימון"], ["p55", 2, "שיני שום"], ["p29", 2, "כפות שמן זית"], ["p105", 0.25, "צרור פטרוזיליה"]], ["מחממים תנור ל־200 מעלות.", "מתבלים סלמון במלח, פלפל, שום, שמן ומיץ לימון.", "אופים 12–14 דקות עד שהדג ורוד בהיר ומתפרק. מפזרים פטרוזיליה."]], ["קציצות טונה", "עיקריות", "פרווה", 30, 4, [["p36", 2, "קופסאות טונה"], ["p12", 2, "ביצים"], ["p3", 1, "בצל"], ["p105", 0.5, "צרור פטרוזיליה"], ["p34", 3, "כפות קמח"], ["p28", 0.5, "כוס שמן לטיגון"]], ["מסננים טונה, מערבבים עם ביצים, בצל ופטרוזיליה קצוצים, קמח, מלח ופלפל.", "יוצרים קציצות ומטגנים 3 דקות מכל צד עד זהוב.", "מגישים עם לימון וטחינה."]], ["אורז לבן מושלם", "תוספות", "פרווה", 30, 4, [["p26", 2, "כוסות אורז"], ["p28", 2, "כפות שמן"], ["p73", 1, "כפית מלח"]], ["שוטפים אורז ומסננים. מחממים שמן, מטגנים אורז דקה.", "מוסיפים 3 כוסות מים רותחים ומלח, מכסים ומבשלים על האש הכי קטנה 18 דקות.", "מכבים, משאירים מכוסה 10 דקות, מפרידים במזלג."]], ["פתיתים עם בצל מטוגן", "תוספות", "פרווה", 25, 4, [["p27", 2, "כוסות פתיתים"], ["p3", 2, "בצלים"], ["p28", 3, "כפות שמן"]], ["מטגנים בצל פרוס עד זהוב עמוק.", "מוסיפים פתיתים ומטגנים דקה, מוסיפים 2.5 כוסות מים רותחים ומלח.", "מכסים ומבשלים 10 דקות על אש קטנה, מניחים 5 דקות ומפרידים במזלג."]], ["אורז עם גזר ובצל", "תוספות", "פרווה", 35, 4, [["p26", 2, "כוסות אורז"], ["p5", 3, "גזרים"], ["p3", 1, "בצל"], ["p28", 3, "כפות שמן"]], ["מטגנים בצל וגזר מגורר 7 דקות.", "מוסיפים אורז שטוף, מטגנים דקה, מוסיפים 3 כוסות מים רותחים ומלח.", "מכסים, מבשלים 18 דקות על אש קטנה, מניחים 10 דקות."]], ["מג׳דרה שעועית ואורז", "עיקריות", "פרווה", 45, 5, [["p26", 2, "כוסות אורז"], ["p33", 1, "קופסת שעועית מבושלת"], ["p3", 3, "בצלים"], ["p29", 4, "כפות שמן זית"]], ["מטגנים בצל פרוס עד חום זהוב, מוציאים חצי לקישוט.", "מוסיפים אורז שטוף ושעועית מסוננת לסיר, 3 כוסות מים, מלח וכמון.", "מכסים ומבשלים 20 דקות, מניחים 10 דקות, מפזרים בצל מטוגן."]], ["תפוחי אדמה בתנור", "תוספות", "פרווה", 50, 4, [["p4", 8, "תפוחי אדמה"], ["p29", 4, "כפות שמן זית"], ["p55", 4, "שיני שום"]], ["מחממים תנור ל־210 מעלות. חותכים תפוחי אדמה לפלחים.", "מערבבים עם שמן, שום, מלח, פפריקה ורוזמרין אם יש, בשכבה אחת.", "אופים 35–40 דקות, הופכים באמצע, עד פריך מבחוץ ורך מבפנים."]], ["בטטה צלויה", "תוספות", "פרווה", 45, 4, [["p56", 4, "בטטות"], ["p29", 3, "כפות שמן זית"]], ["מחממים תנור ל־200 מעלות, חותכים בטטה לקוביות גדולות.", "מערבבים עם שמן ומלח, אופים 30–35 דקות עד רך ומקורמל בקצוות."]], ["כרובית בתנור", "תוספות", "פרווה", 40, 4, [["p106", 800, "גרם כרובית קפואה"], ["p29", 3, "כפות שמן זית"], ["p79", 3, "כפות טחינה גולמית"], ["p50", 0.5, "לימון"]], ["מפשירים כרובית ומייבשים היטב. מחממים תנור ל־210 מעלות.", "מערבבים עם שמן ומלח, אופים 25 דקות עד קצוות זהובים.", "מערבבים טחינה, לימון, מים קרים ומלח לרוטב, מזליפים מעל."]], ["ברוקולי מוקפץ בשום", "תוספות", "פרווה", 15, 4, [["p107", 600, "גרם ברוקולי קפוא"], ["p55", 3, "שיני שום"], ["p29", 2, "כפות שמן זית"], ["p50", 0.5, "לימון"]], ["מפשירים ברוקולי ומייבשים.", "מקפיצים במחבת חמה עם שמן 5 דקות, מוסיפים שום לדקה.", "מתבלים במלח ולימון, מגישים מיד."]], ["אפונה וגזר", "תוספות", "פרווה", 20, 4, [["p85", 500, "גרם אפונה קפואה"], ["p5", 3, "גזרים"], ["p3", 1, "בצל"], ["p28", 2, "כפות שמן"]], ["מטגנים בצל וגזר קוביות 7 דקות.", "מוסיפים אפונה וחצי כוס מים, מבשלים 8 דקות.", "מתבלים במלח ופלפל."]], ["סלט ישראלי", "סלטים", "פרווה", 10, 4, [["p1", 4, "עגבניות"], ["p2", 4, "מלפפונים"], ["p3", 0.5, "בצל"], ["p50", 0.5, "לימון"], ["p29", 2, "כפות שמן זית"]], ["קוצצים ירקות לקוביות קטנות ואחידות.", "מוסיפים בצל קצוץ דק, לימון, שמן ומלח.", "מערבבים ומגישים מיד."]], ["סלט כרוב וגזר", "סלטים", "פרווה", 15, 6, [["p53", 0.5, "כרוב"], ["p5", 3, "גזרים"], ["p50", 1, "לימון"], ["p29", 3, "כפות שמן זית"], ["p72", 1, "כפית סוכר"]], ["פורסים כרוב דק, מגררים גזר.", "מערבבים לימון, שמן, סוכר ומלח, יוצקים על הירקות.", "מעסים קלות ומניחים 10 דקות לספיגת טעמים."]], ["סלט אבוקדו וביצים", "סלטים", "פרווה", 15, 4, [["p51", 2, "אבוקדו בשל"], ["p12", 3, "ביצים"], ["p50", 0.5, "לימון"], ["p3", 0.25, "בצל"]], ["מבשלים ביצים 9 דקות, מקררים וקולפים.", "מועכים אבוקדו גס, מוסיפים ביצים קצוצות, בצל, לימון ומלח.", "מערבבים בעדינות ומגישים על לחם."]], ["סלט טונה", "סלטים", "פרווה", 10, 4, [["p36", 2, "קופסאות טונה"], ["p12", 2, "ביצים"], ["p82", 4, "מלפפונים חמוצים"], ["p77", 3, "כפות מיונז"], ["p3", 0.5, "בצל"]], ["מבשלים ביצים קשות 9 דקות.", "מסננים טונה, מערבבים עם ביצים, חמוצים ובצל קצוצים ומיונז.", "מתבלים במלח ופלפל, מקררים חצי שעה."]], ["סלט ביצים", "סלטים", "פרווה", 15, 4, [["p12", 6, "ביצים"], ["p77", 3, "כפות מיונז"], ["p78", 1, "כפית חרדל"], ["p3", 0.5, "בצל"]], ["מבשלים ביצים 9 דקות, מקררים במים קרים וקולפים.", "קוצצים ביצים, מערבבים עם מיונז, חרדל, בצל קצוץ, מלח ופלפל."]], ["סלט תפוחי אדמה", "סלטים", "פרווה", 40, 6, [["p4", 6, "תפוחי אדמה"], ["p12", 3, "ביצים"], ["p82", 4, "מלפפונים חמוצים"], ["p77", 4, "כפות מיונז"], ["p78", 1, "כפית חרדל"]], ["מבשלים תפוחי אדמה בקליפה עד רכים, מקררים וקולפים.", "חותכים לקוביות, מוסיפים ביצים וחמוצים קצוצים.", "מערבבים מיונז וחרדל, מתבלים ומקררים שעה."]], ["חביתת ירק", "מהיר", "פרווה", 12, 2, [["p12", 4, "ביצים"], ["p105", 0.5, "צרור פטרוזיליה"], ["p3", 0.5, "בצל"], ["p28", 1, "כף שמן"]], ["טורפים ביצים עם מלח ופלפל, מערבבים ירק ובצל קצוצים.", "יוצקים למחבת משומנת חמה, מבשלים 3 דקות עד שהתחתית יציבה.", "הופכים לדקה נוספת ומגישים."]], ["שקשוקה ירוקה", "מהיר", "פרווה", 20, 3, [["p12", 5, "ביצים"], ["p52", 1, "חסה"], ["p107", 300, "גרם ברוקולי קפוא"], ["p3", 1, "בצל"], ["p55", 2, "שיני שום"], ["p29", 2, "כפות שמן זית"]], ["מטגנים בצל ושום, מוסיפים ברוקולי מופשר וחסה קצוצה עד ריכוך.", "מתבלים במלח וכמון, יוצרים גומות ושוברים ביצים.", "מכסים ומבשלים 6 דקות."]], ["טוסט גבינה ועגבנייה", "מהיר", "חלבי", 8, 2, [["p13", 4, "פרוסות גבינה צהובה"], ["p1", 1, "עגבנייה"], ["p24", 2, "טורטיות"]], ["מניחים גבינה ועגבנייה פרוסה על טורטייה, מקפלים לחצי.", "קולים במחבת יבשה 2 דקות מכל צד עד גבינה נמסה."]], ["פיצה טורטייה", "מהיר", "חלבי", 15, 2, [["p24", 2, "טורטיות"], ["p35", 4, "כפות רסק עגבניות"], ["p65", 100, "גרם מוצרלה מגורדת"], ["p81", 10, "זיתים"]], ["מחממים תנור ל־200 מעלות.", "מורחים רסק מתובל על טורטיות, מפזרים מוצרלה וזיתים.", "אופים 8 דקות עד גבינה מבעבעת וקצוות פריכים."]], ["בורקס גבינה מבצק עלים", "מהיר", "חלבי", 35, 6, [["p87", 1, "חבילת בצק עלים"], ["p15", 250, "גרם גבינה לבנה"], ["p62", 100, "גרם גבינה בולגרית"], ["p12", 1, "ביצה"]], ["מחממים תנור ל־190 מעלות. מערבבים גבינות עם חלמון.", "חותכים בצק לריבועים, שמים כף מילוי, מקפלים למשולש ומהדקים.", "מורחים ביצה טרופה, אופים 20 דקות עד זהוב."]], ["מרק ירקות", "מרקים", "פרווה", 45, 6, [["p5", 3, "גזרים"], ["p4", 3, "תפוחי אדמה"], ["p3", 1, "בצל"], ["p56", 1, "בטטה"], ["p85", 1, "כוס אפונה קפואה"], ["p105", 0.5, "צרור פטרוזיליה"]], ["מטגנים בצל 5 דקות, מוסיפים ירקות קוביות ומטגנים עוד 5.", "מוסיפים 2 ליטר מים, מלח ופלפל, מביאים לרתיחה.", "מבשלים 30 דקות על אש קטנה, מוסיפים אפונה ופטרוזיליה ל־5 דקות אחרונות."]], ["מרק עוף", "שבת", "בשרי", 90, 6, [["p21", 3, "כרעיים עוף"], ["p5", 3, "גזרים"], ["p3", 1, "בצל"], ["p4", 2, "תפוחי אדמה"], ["p105", 1, "צרור פטרוזיליה"]], ["שמים עוף וירקות בסיר, מכסים ב־2.5 ליטר מים.", "מביאים לרתיחה, מסירים קצף, מתבלים במלח ופלפל.", "מבשלים שעה על אש קטנה. מגישים עם אטריות או פתיתים מבושלים בנפרד."]], ["מרק שעועית", "מרקים", "פרווה", 60, 6, [["p33", 2, "קופסאות שעועית מבושלת"], ["p1", 3, "עגבניות"], ["p3", 1, "בצל"], ["p5", 2, "גזרים"], ["p35", 2, "כפות רסק עגבניות"]], ["מטגנים בצל וגזר, מוסיפים עגבניות ורסק ומבשלים 10 דקות.", "מוסיפים שעועית מסוננת ו־1.5 ליטר מים, מתבלים בכמון ופפריקה.", "מבשלים 35 דקות עד סמיך."]], ["חלה ביתית", "שבת", "פרווה", 150, 8, [["p34", 1, "ק״ג קמח"], ["p74", 2, "כפות שמרים יבשים"], ["p72", 0.5, "כוס סוכר"], ["p28", 0.5, "כוס שמן"], ["p12", 2, "ביצים"], ["p73", 1, "כף מלח"]], ["מערבבים קמח, שמרים וסוכר. מוסיפים 2 כוסות מים פושרים, שמן וביצה אחת, לשים 8 דקות. מוסיפים מלח ולשים עוד 2.", "מתפיחים מכוסה שעה עד הכפלה. קולעים שתי חלות ומתפיחים 40 דקות.", "מורחים ביצה טרופה, אופים ב־180 מעלות 30 דקות עד זהוב."]], ["עוגת שוקולד", "קינוחים", "פרווה", 50, 8, [["p34", 2, "כוסות קמח"], ["p72", 1.5, "כוסות סוכר"], ["p32", 0.5, "כוס ממרח שוקולד"], ["p28", 0.75, "כוס שמן"], ["p12", 3, "ביצים"], ["p75", 2, "כפיות אבקת אפייה"], ["p41", 0.5, "כוס מים חמים"]], ["מחממים תנור ל־170 מעלות, משמנים תבנית.", "טורפים ביצים וסוכר, מוסיפים שמן וממרח שוקולד.", "מקפלים קמח ואבקת אפייה, מוסיפים מים חמים.", "אופים 35 דקות, עד קיסם יוצא עם פירורים לחים."]], ["פנקייק", "קינוחים", "חלבי", 20, 4, [["p34", 2, "כוסות קמח"], ["p11", 1.5, "כוסות חלב"], ["p12", 2, "ביצים"], ["p72", 2, "כפות סוכר"], ["p75", 2, "כפיות אבקת אפייה"], ["p60", 30, "גרם חמאה מומסת"]], ["מערבבים יבשים, מוסיפים חלב, ביצים וחמאה, טורפים רק עד איחוד.", "מניחים בלילה 5 דקות. מטגנים מצקת במחבת חמה עד בועות, הופכים לדקה.", "מגישים עם ממרח שוקולד או דבש."]], ["סלט פירות", "קינוחים", "פרווה", 15, 4, [["p48", 2, "תפוחים"], ["p49", 2, "בננות"], ["p57", 1, "אשכול ענבים"], ["p50", 0.5, "לימון"], ["p88", 0.5, "כוס מיץ תפוזים"]], ["חותכים פירות לקוביות, סוחטים לימון כדי שלא ישחירו.", "יוצקים מיץ תפוזים, מערבבים ומקררים חצי שעה."]]].map((r,i)=>({id:i,name:r[0],cat:r[1],kosher:r[2],minutes:r[3],base:r[4],ingredients:r[5],steps:r[6]}));
+        let recipeCat='הכל', recipeQuery='', recipeOnlyHome=false, openRecipeId=null;
+        function recipeMissing(r){ return r.ingredients.filter(([pid])=>{ const it=pantry.find(x=>x.id===pid); return !it || it.missing; }); }
+        function fmtQty(q){ const v=Math.round(q*4)/4; return (v%1===0? v : v.toFixed(2).replace(/0$/,'')); }
+        function renderRecipes(){
+            const cats=['הכל',...new Set(RECIPE_BOOK.map(r=>r.cat)),'בשרי','חלבי','פרווה'];
+            document.getElementById('recipe-cats').innerHTML=cats.map(c=>`<button type="button" onclick="setRecipeCat('${c}')" class="shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-full ${recipeCat===c?'bg-slate-900 text-white':'bg-slate-100 text-slate-700'}">${c}</button>`).join('');
+            let list=RECIPE_BOOK.filter(r=>{
+                if(recipeCat!=='הכל' && r.cat!==recipeCat && r.kosher!==recipeCat) return false;
+                if(recipeOnlyHome && recipeMissing(r).length) return false;
+                if(recipeQuery){ const hay=r.name+' '+r.cat+' '+r.ingredients.map(([pid])=>{const it=pantry.find(x=>x.id===pid);return it?it.name:''}).join(' '); if(!hay.includes(recipeQuery)) return false; }
+                return true;
+            }).sort((a,b)=>recipeMissing(a).length-recipeMissing(b).length || a.minutes-b.minutes);
+            document.getElementById('recipe-list').innerHTML=list.length? list.map(r=>{ const miss=recipeMissing(r).length; return `
+                <button type="button" onclick="openRecipe(${r.id})" class="w-full bg-white dynamic-card p-4 shadow-card border border-slate-200/80 text-right active:scale-[0.99] transition-all">
+                    <div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-slate-900">${r.name}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${miss===0?'bg-emerald-50 text-emerald-600':'bg-amber-50 text-amber-600'}">${miss===0?'אפשר להכין עכשיו':'חסרים '+miss+' מצרכים'}</span></div>
+                    <div class="text-[11px] font-semibold text-slate-400 mt-1">${r.cat} • ${r.kosher} • ${r.minutes} דקות • ${r.base} סועדים</div>
+                </button>`}).join('')
+                : '<div class="bg-white dynamic-card p-5 text-center text-sm font-semibold text-slate-500 border border-slate-200/80">לא נמצא מתכון כזה בספר. נסה חיפוש אחר.</div>';
+            if(openRecipeId!==null) renderRecipeDetail();
         }
-
-        function renderFullRecipe(recipe) {
-            const card = document.getElementById('ai-recipe-card');
-            const scale = Math.max(1, Math.round(servings / 4 * 10) / 10);
-            const ingHtml = recipe.ingredients.map(([name, qty]) => {
-                const item = pantry.find(p => p.name === name);
-                const have = item && !item.missing;
-                return `<li class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-slate-800">${name} <span class="text-slate-400 font-medium">· ${qty}${scale !== 1 ? ' ×' + scale : ''}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${have ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'}">${have ? 'יש בבית' : 'חסר'}</span></li>`;
-            }).join('');
-            const stepsHtml = recipe.steps.map((s, i) => `<li class="flex gap-2 text-sm text-slate-700 leading-relaxed"><span class="font-extrabold text-brand-600 shrink-0">${i + 1}.</span><span>${s}</span></li>`).join('');
-            card.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <h3 class="text-base font-extrabold text-slate-900">${recipe.name}</h3>
-                    <span class="text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full">${recipe.time} • ${servings} סועדים</span>
-                </div>
-                <h4 class="text-xs font-bold text-slate-500 pt-1">מצרכים</h4>
-                <ul class="space-y-1.5">${ingHtml}</ul>
-                <h4 class="text-xs font-bold text-slate-500 pt-1">אופן ההכנה</h4>
-                <ol class="space-y-1.5">${stepsHtml}</ol>`;
-            card.classList.remove('hidden');
+        function setRecipeCat(c){ recipeCat=c; renderRecipes(); }
+        function openRecipe(id){ openRecipeId=id; servings=RECIPE_BOOK[id].base; renderRecipeDetail(); document.getElementById('recipe-detail').scrollIntoView({behavior:'smooth',block:'start'}); }
+        function renderRecipeDetail(){
+            const r=RECIPE_BOOK[openRecipeId]; if(!r) return;
+            const scale=servings/r.base; const miss=recipeMissing(r);
+            const ing=r.ingredients.map(([pid,qty,unit])=>{ const it=pantry.find(x=>x.id===pid); const have=it&&!it.missing;
+                return `<li class="flex items-center justify-between gap-2 text-sm"><span class="font-semibold text-slate-800">${it?it.name:pid} <span class="text-slate-400 font-medium">· ${fmtQty(qty*scale)} ${unit}</span></span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${have?'bg-emerald-50 text-emerald-600':'bg-rose-50 text-rose-500'}">${have?'יש בבית':'חסר'}</span></li>`}).join('');
+            document.getElementById('recipe-detail').innerHTML=`
+                <div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900">${r.name}</h3>
+                <span class="text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full">${r.kosher} • ${r.minutes} דקות</span></div>
+                <div class="flex items-center justify-between bg-[#F8F9FA] rounded-2xl px-3.5 py-2.5 border border-slate-200/60">
+                    <span class="text-xs font-bold text-slate-700">מספר סועדים</span>
+                    <span class="flex items-center gap-3 bg-white rounded-xl px-1.5 py-1 shadow-sm border border-slate-200/70">
+                    <button type="button" onclick="changeServings(-1)" class="w-7 h-7 rounded-lg font-bold">−</button>
+                    <span class="text-sm font-extrabold w-5 text-center">${servings}</span>
+                    <button type="button" onclick="changeServings(1)" class="w-7 h-7 rounded-lg font-bold">+</button></span></div>
+                <h4 class="text-xs font-bold text-slate-500">מצרכים</h4><ul class="space-y-1.5">${ing}</ul>
+                <h4 class="text-xs font-bold text-slate-500">אופן ההכנה</h4>
+                <ol class="space-y-1.5">${r.steps.map((st,i)=>`<li class="flex gap-2 text-sm text-slate-700 leading-relaxed"><span class="font-extrabold text-brand-600 shrink-0">${i+1}.</span><span>${st}</span></li>`).join('')}</ol>
+                ${miss.length?`<button type="button" onclick="addRecipeMissing()" class="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm active:scale-[0.98]">הוסף ${miss.length} מצרכים חסרים לרשימה</button>`:'<div class="text-center text-sm font-bold text-emerald-600">יש בבית את כל המצרכים 🎉</div>'}`;
+            document.getElementById('recipe-detail').classList.remove('hidden');
         }
-
-        const SAMPLE_RECIPES = {
-            shakshuka: 'שקשוקה: עגבניות, ביצים, בצל, פלפל חריף, רסק עגבניות, שמן זית',
-            chicken: 'עוף ופתיתים: חזה עוף חבד, פתיתים, גזר, בצל, תפו״א אדום, שמן קנולה',
-            pasta: 'פסטה ברוטב עגבניות: פסטה, רסק עגבניות, בצל, שמן זית, עגבניות'
-        };
-
-        function fillSampleRecipe(type) {
-            document.getElementById('recipe-input').value = SAMPLE_RECIPES[type];
+        function changeServings(d){ servings=Math.min(20,Math.max(1,servings+d)); renderRecipeDetail(); }
+        function addRecipeMissing(){
+            const r=RECIPE_BOOK[openRecipeId];
+            recipeMissing(r).forEach(([pid])=>{ const it=pantry.find(x=>x.id===pid); if(!it) return;
+                if(!shoppingList.some(i=>i.pantryId===pid && i.recipeTag===r.name))
+                    shoppingList.unshift({id:'rc_'+Date.now()+'_'+pid,pantryId:pid,name:it.name,category:it.category,qty:1,qtyText:it.desc||'יח׳',recipeTag:r.name,collected:false}); });
+            saveState(); showToast('החסרים נוספו לרשימה'); switchTab('list');
         }
-
-        document.getElementById('servings-minus').addEventListener('click', () => {
-            if (servings > 1) {
-                servings--;
-                document.getElementById('servings-count').textContent = servings;
-            }
-        });
-
-        document.getElementById('servings-plus').addEventListener('click', () => {
-            if (servings < 20) {
-                servings++;
-                document.getElementById('servings-count').textContent = servings;
-            }
-        });
-
-        document.getElementById('analyze-recipe-btn').addEventListener('click', () => {
-            const text = document.getElementById('recipe-input').value.trim();
-            if (!text) {
-                showToast('הדבק מתכון או בחר דוגמה למעלה');
-                return;
-            }
-
-            const loading = document.getElementById('ai-loading');
-            const results = document.getElementById('ai-results');
-            results.classList.add('hidden');
-            loading.classList.remove('hidden');
-
-            setTimeout(() => {
-                loading.classList.add('hidden');
-                const recipe = findRecipe(text);
-                if (recipe) {
-                    renderFullRecipe(recipe);
-                    lastAiAnalysis = runAiRecipeAnalysis(recipe.name + ': ' + recipe.ingredients.map(i => i[0]).join(', '), servings);
-                } else {
-                    document.getElementById('ai-recipe-card').classList.add('hidden');
-                    lastAiAnalysis = runAiRecipeAnalysis(text, servings);
-                }
-                renderAiResults(lastAiAnalysis);
-                results.classList.remove('hidden');
-            }, 750);
-        });
-
-        function runAiRecipeAnalysis(text, peopleCount) {
-            let recipeName = 'מתכון אישי';
-            if (text.includes(':')) recipeName = text.split(':')[0].trim().slice(0, 22);
-
-            const matched = pantry.filter(p => text.includes(p.name));
-            const ingredients = matched.length > 0
-                ? matched
-                : pantry.filter(p => ['עגבניות', 'ביצים', 'בצל', 'שמן זית'].includes(p.name));
-
-            const stapleNames = ['שמן זית', 'שמן קנולה', 'קמח', 'סודה לשתייה', 'אורז'];
-            const owned = [];
-            const missing = [];
-
-            ingredients.forEach(item => {
-                if (stapleNames.includes(item.name) && !item.missing) {
-                    owned.push(item.name);
-                } else {
-                    missing.push({
-                        pantryId: item.id,
-                        name: item.name,
-                        category: item.category,
-                        image: item.image,
-                        qty: Math.max(1, Math.ceil(peopleCount / 4)),
-                        qtyText: `${Math.max(1, Math.ceil(peopleCount / 4))} × ${item.desc || 'יח׳'}`
-                    });
-                }
-            });
-
-            return { recipeName, owned, missing };
-        }
-
-        function renderAiResults(analysis) {
-            document.getElementById('ai-recipe-badge').textContent = `${analysis.recipeName} • ${servings} סועדים`;
-            const missingList = document.getElementById('ai-missing-list');
-            missingList.innerHTML = '';
-
-            if (analysis.missing.length === 0) {
-                missingList.innerHTML = `<div class="bg-white dynamic-card p-4 text-xs font-semibold text-brand-700 text-center border border-brand-100">יש לך את כל המצרכים בבית!</div>`;
-            } else {
-                analysis.missing.forEach(item => {
-                    const card = document.createElement('div');
-                    card.className = 'bg-white dynamic-card p-2.5 shadow-card border border-slate-200/80 flex items-center justify-between gap-3';
-                    card.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-xl bg-white border border-slate-100 overflow-hidden shrink-0">
-                                <img src="${item.image}" alt="${item.name}" class="w-full h-full object-contain bg-white">
-                            </div>
-                            <div>
-                                <div class="text-sm font-bold text-slate-900">${item.name}</div>
-                                <div class="text-xs font-semibold text-brand-600">${item.qtyText}</div>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-1 rounded-full">חסר</span>
-                    `;
-                    missingList.appendChild(card);
-                });
-            }
-
-            const ownedWrapper = document.getElementById('ai-owned-wrapper');
-            if (analysis.owned.length > 0) {
-                ownedWrapper.classList.remove('hidden');
-                document.getElementById('ai-owned-list').textContent = analysis.owned.join(', ');
-            } else {
-                ownedWrapper.classList.add('hidden');
-            }
-
-            document.getElementById('add-missing-to-list-btn').classList.toggle('hidden', analysis.missing.length === 0);
-        }
-
-        document.getElementById('add-missing-to-list-btn').addEventListener('click', () => {
-            if (!lastAiAnalysis) return;
-            lastAiAnalysis.missing.forEach(item => {
-                shoppingList.unshift({
-                    id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                    pantryId: item.pantryId,
-                    name: item.name,
-                    category: item.category,
-                    qty: item.qty || 1,
-                    qtyText: item.qtyText,
-                    recipeTag: lastAiAnalysis.recipeName,
-                    collected: false
-                });
-            });
-            saveState();
-            showToast(`נוספו ${lastAiAnalysis.missing.length} מצרכים עבור ${lastAiAnalysis.recipeName}`);
-            switchTab('list');
-        });
+        document.getElementById('recipe-search').addEventListener('input',e=>{ recipeQuery=e.target.value.trim(); renderRecipes(); });
+        document.getElementById('recipe-only-home').addEventListener('change',e=>{ recipeOnlyHome=e.target.checked; renderRecipes(); });
 
         // =========================================
         // מסך 4: אירועי עיצוב, גיבוי וייצוא
