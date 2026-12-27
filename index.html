@@ -1105,6 +1105,29 @@
         #ks-bottom-nav .nav-tab.ks-nav-home svg{width:24px;height:24px}
         #ks-bottom-nav .nav-tab.ks-nav-home .ks-nav-label{font-size:10.5px;margin-top:1px}
     </style>
+    <style>
+        /* v49 mint big button, bigger nav, profile/notifications */
+        .ks-big-missing{background:linear-gradient(160deg,#C9F7DE,#8FE8BC 65%,#6FDCAB) !important;box-shadow:0 22px 44px rgba(18,140,90,.28),inset 0 1px 0 rgba(255,255,255,.7) !important}
+        .ks-big-missing img{background:transparent !important;border-radius:0 !important;filter:drop-shadow(0 16px 20px rgba(7,80,55,.28))}
+        .ks-big-missing .t{color:#063B2A !important}
+        .ks-big-missing .plus{background:#071E4A !important;color:#AEF5C6 !important}
+        html.ks-dark .ks-big-missing{background:linear-gradient(160deg,#14532D,#166534 65%,#15803D) !important}
+        html.ks-dark .ks-big-missing .t{color:#ECFDF5 !important}
+        #ks-bottom-nav{padding:9px 8px 6px !important;border-radius:30px !important}
+        #ks-bottom-nav .nav-tab{gap:2px !important}
+        #ks-bottom-nav .nav-tab .ks-nav-ic{width:28px !important;height:28px !important}
+        #ks-bottom-nav .nav-tab svg{width:26px !important;height:26px !important}
+        #ks-bottom-nav .nav-tab .ks-nav-label{font-size:11.5px !important}
+        #ks-bottom-nav .nav-tab.ks-nav-home .ks-nav-ic{width:56px !important;height:56px !important;margin-top:-31px !important;border-radius:19px !important}
+        #ks-bottom-nav .nav-tab.ks-nav-home svg{width:28px !important;height:28px !important}
+        #ks-bottom-nav .nav-tab.ks-nav-home .ks-nav-label{font-size:12px !important}
+        .ks-avatar{overflow:hidden;font-weight:900;font-size:15px}
+        .ks-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        #reminder-btn{position:relative}
+        #ks-bell-dot{position:absolute;top:7px;inset-inline-end:9px;width:9px;height:9px;border-radius:99px;background:#12B76A;border:2px solid #fff;display:none}
+        .ks-news-card{display:flex;gap:12px;background:#F2FBF6;border:1px solid #D3F2E0;border-radius:18px;padding:13px}
+        html.ks-dark .ks-news-card{background:#122B22;border-color:#1E4636}
+    </style>
 </head>
 <body class="bg-[#F8F9F7] text-slate-900 min-h-screen flex justify-center">
     <div id="ks-splash" aria-hidden="true"><img src="assets/opening.jpg?v=35" alt="" fetchpriority="high"></div>
@@ -1133,10 +1156,10 @@
                     <!-- כפתור תזכורת קנייה (מוצג במסך רשימת קניות) -->
                     <button id="reminder-btn" type="button" class="hidden flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full px-3 py-1.5 transition-all active:scale-95">
                         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9a6 6 0 10-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10 20a2.2 2.2 0 004 0"/></svg>
-                        <span id="reminder-label" class="text-[11px] font-bold text-slate-700">חמישי 18:00</span>
+                        <span id="reminder-label" class="text-[11px] font-bold text-slate-700">חמישי 18:00</span><span id="ks-bell-dot"></span>
                     </button>
                 </div>
-                <button type="button" class="ks-avatar" aria-label="תפריט ופרופיל" onclick="ksOpenMenu()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 12a4.2 4.2 0 100-8.4A4.2 4.2 0 0012 12zM4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg><span class="ks-avatar-menu"><i></i><i></i><i></i></span></button>
+                <button type="button" class="ks-avatar" aria-label="פרופיל" onclick="ksOpenProfile()"><span id="ks-avatar-initials">ק</span><img id="ks-avatar-photo" alt="" style="display:none"></button>
             </div>
 
             <!-- פס התקדמות (מוצג במסך רשימת קניות) -->
@@ -1164,7 +1187,7 @@
                     <h2>מה נוסיף היום?</h2>
                 </div>
                 <button type="button" id="missing-open-btn" class="ks-big-missing">
-                    <img src="assets/icon-maskable-512.png" alt="עגלת קל-סל" style="border-radius:28px">
+                    <img src="assets/cart-mint.svg?v=49" alt="עגלת קל-סל">
                     <div class="t">להוסיף לרשימה</div>
                     <span class="plus">+</span>
                 </button>
@@ -1372,6 +1395,17 @@
                         </button>
                     </div>
 
+                    <!-- התראות אפליקציה -->
+                    <div class="flex items-center justify-between bg-[#F8F9FA] border border-slate-200/70 rounded-2xl px-3.5 py-3">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-800">התראות מה חדש</div>
+                            <div class="text-[11px] font-medium text-slate-400">חלונית קצרה בכניסה כשיש עדכון באפליקציה</div>
+                        </div>
+                        <button id="setting-notif-toggle" type="button" role="switch" aria-checked="true" class="relative w-12 h-7 rounded-full bg-[#071E4A] transition-all active:scale-95 shrink-0">
+                            <span id="notif-knob" class="absolute top-0.5 right-0.5 w-6 h-6 rounded-full bg-white shadow transition-all"></span>
+                        </button>
+                    </div>
+
                     <!-- מספר עמודות במזווה -->
                     <div>
                         <label class="text-xs font-bold text-slate-500 block mb-2">עמודות במזווה</label>
@@ -1415,6 +1449,49 @@
             function ksCloseMenu(){var d=document.getElementById('ks-drawer');d.classList.remove('open');d.setAttribute('aria-hidden','true');}
             function ksMenuGo(t){ksCloseMenu();switchTab(t);}
         </script>
+
+        <!-- פרופיל -->
+        <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-4 animate-fade-up max-h-[88dvh] overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">הפרופיל שלי</h3>
+                    <button type="button" onclick="closeModal('profile-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
+                </div>
+                <div class="flex flex-col items-center gap-2 text-center">
+                    <div class="relative w-24 h-24 rounded-full overflow-hidden bg-[#DFF7EC] text-[#0B5C46] flex items-center justify-center text-3xl font-black border-4 border-white shadow">
+                        <span id="profile-big-initials">ק</span><img id="profile-big-photo" alt="" class="absolute inset-0 w-full h-full object-cover" style="display:none">
+                    </div>
+                    <div id="profile-full-name" class="text-lg font-black text-slate-900"></div>
+                    <div id="profile-email" class="text-xs font-semibold text-slate-500"></div>
+                    <div class="flex gap-2">
+                        <label for="profile-photo-input" class="px-4 py-2 rounded-full bg-[#071E4A] text-white text-xs font-extrabold cursor-pointer active:scale-95">הוספת תמונה</label>
+                        <button type="button" id="profile-photo-remove" class="px-4 py-2 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold active:scale-95">הסרת תמונה</button>
+                    </div>
+                    <input id="profile-photo-input" type="file" accept="image/*" class="hidden">
+                </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between bg-[#F8F9FA] rounded-2xl px-4 py-3"><span class="font-bold text-slate-500">עיר מגורים</span><span id="profile-city" class="font-extrabold text-slate-800">—</span></div>
+                    <div class="flex justify-between bg-[#F8F9FA] rounded-2xl px-4 py-3"><span class="font-bold text-slate-500">קוד רשימה משותפת</span><span id="profile-household-code" class="font-extrabold tracking-widest text-slate-800">—</span></div>
+                </div>
+                <div>
+                    <div class="text-xs font-extrabold text-slate-500 mb-2">מי משתמש ברשימה המשותפת</div>
+                    <div id="profile-members" class="space-y-2 text-sm font-bold text-slate-700">טוען…</div>
+                </div>
+                <button type="button" onclick="closeModal('profile-modal');switchTab('settings')" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-[0.98]">הגדרות הפרופיל</button>
+            </div>
+        </div>
+
+        <!-- התראות / מה חדש -->
+        <div id="notifications-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-white rounded-3xl p-5 shadow-xl space-y-3 animate-fade-up max-h-[88dvh] overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-slate-900">מה חדש בקל־סל 💡</h3>
+                    <button type="button" onclick="ksDismissNews()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">×</button>
+                </div>
+                <div id="ks-news-list" class="space-y-2.5"></div>
+                <button type="button" id="ks-open-reminder" class="w-full py-3 rounded-2xl bg-[#071E4A] text-white font-bold text-sm active:scale-[0.98]">תזכורת קנייה שבועית</button>
+            </div>
+        </div>
 
         <!-- מודל דיווח "חסר לי" -->
         <div id="missing-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
@@ -1579,7 +1656,9 @@
             city: '',
             stores: ['yesh','osher','rami'],
             registered: false,
-            darkMode: false
+            darkMode: false,
+            profilePhoto: '',
+            notificationsOn: true
         };
 
         // תמונת SVG וקטורית נקייה וניטרלית על רקע לבן כשאין עדיין תמונה מותאמת
@@ -2010,6 +2089,7 @@
             if (nameInput) nameInput.value = settings.profileName || '';
             const avatar = document.getElementById('profile-avatar');
             if (avatar) avatar.textContent = (settings.profileName || 'ק').trim().charAt(0) || 'ק';
+            if (typeof ksSyncProfileUI === 'function') ksSyncProfileUI();
 
             const darkToggle = document.getElementById('setting-dark-toggle');
             const darkKnob = document.getElementById('dark-knob');
@@ -2097,7 +2177,7 @@
                 title.textContent = appName;
                 sub.textContent = 'קונים חכם, מוציאים פחות';
                 progress.classList.add('hidden');
-                reminderBtn.classList.add('hidden');
+                reminderBtn.classList.remove('hidden');
                 compareBar.classList.add('hidden');
                 renderHome();
             } else if (tab === 'list') {
@@ -2110,19 +2190,19 @@
                 title.textContent = appName;
                 sub.textContent = `${pantry.length} מוצרים • לחץ להוספה מהירה לסל`;
                 progress.classList.add('hidden');
-                reminderBtn.classList.add('hidden');
+                reminderBtn.classList.remove('hidden');
                 compareBar.classList.add('hidden');
             } else if (tab === 'recipes') {
                 title.textContent = 'מתכונים';
                 sub.textContent = 'ספר מתכונים ביתי, לפי מה שיש בבית'; renderRecipes();
                 progress.classList.add('hidden');
-                reminderBtn.classList.add('hidden');
+                reminderBtn.classList.remove('hidden');
                 compareBar.classList.add('hidden');
             } else {
                 title.textContent = 'הגדרות';
                 sub.textContent = 'פרופיל, תצוגה וגיבוי';
                 progress.classList.add('hidden');
-                reminderBtn.classList.add('hidden');
+                reminderBtn.classList.remove('hidden');
                 compareBar.classList.add('hidden');
                 syncSettingsUI();
             }
@@ -2931,11 +3011,7 @@
             renderShoppingList();
         });
 
-        document.getElementById('reminder-btn').addEventListener('click', () => {
-            document.getElementById('reminder-day').value = reminder.day;
-            document.getElementById('reminder-time').value = reminder.time;
-            document.getElementById('reminder-modal').classList.remove('hidden');
-        });
+        document.getElementById('reminder-btn').addEventListener('click', () => { ksOpenNotifications(); });
 
         document.getElementById('save-reminder-btn').addEventListener('click', () => {
             reminder.day = document.getElementById('reminder-day').value;
@@ -3169,6 +3245,7 @@
 
         auth.onAuthStateChanged(async user => {
             currentUser = user;
+            if (typeof ksSyncProfileUI === 'function') ksSyncProfileUI();
             const gBtn = document.getElementById('signin-google-btn');
             if (user) {
                 gate.style.display = 'none';
@@ -3341,6 +3418,109 @@
             }
             stepName();
         }
+
+
+        // ===== v49: פרופיל, התראות מה חדש =====
+        const KS_NEWS = [
+            { id: 'v49', title: 'בית ירוק ופרופיל אישי', text: 'כפתור ההוספה במנטה, פרופיל עם תמונה בלחיצה למעלה, ופעמון עם כל מה שחדש.' },
+            { id: 'v48', title: 'שורות קומפקטיות', text: 'שורה עליונה צמודה למעלה וניווט תחתון צמוד למטה, בלי לגנוב מקום.' },
+            { id: 'v44', title: 'בית מינימלי חדש', text: 'כפתור גדול להוספה לרשימה, רשימת קניות והמזווה שלי.' },
+            { id: 'v41', title: 'רשימות בשמות', text: 'אפשר לפתוח רשימות נפרדות — בית, כולל, אירוע — ולאפס כל רשימה.' },
+            { id: 'v40', title: 'ספר מתכונים אמיתי', text: '39 מתכונים ביתיים עם כמויות לפי סועדים ומה צריך להוסיף לרשימה.' }
+        ];
+        function ksInitials(name){
+            const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return 'ק';
+            return parts.slice(0,2).map(w => w.charAt(0)).join('');
+        }
+        function ksProfilePhoto(){
+            return settings.profilePhoto || (currentUser && currentUser.photoURL) || '';
+        }
+        function ksSyncProfileUI(){
+            const name = (currentUser && currentUser.displayName) || settings.profileName || '';
+            const initials = ksInitials(name);
+            const photo = ksProfilePhoto();
+            [['ks-avatar-initials','ks-avatar-photo'],['profile-big-initials','profile-big-photo']].forEach(([iId,pId])=>{
+                const i=document.getElementById(iId), ph=document.getElementById(pId);
+                if(i) i.textContent=initials;
+                if(ph){ if(photo){ ph.src=photo; ph.style.display='block'; } else { ph.removeAttribute('src'); ph.style.display='none'; } }
+            });
+            const pa=document.getElementById('profile-avatar');
+            if(pa && !photo) pa.textContent=initials;
+            const t=document.getElementById('setting-notif-toggle'), k=document.getElementById('notif-knob');
+            if(t&&k){ const on=settings.notificationsOn!==false; t.setAttribute('aria-checked',String(on));
+                t.classList.toggle('bg-[#071E4A]',on); t.classList.toggle('bg-slate-200',!on);
+                k.style.transform=on?'translateX(-20px)':'translateX(0)'; }
+            ksSyncBellDot();
+        }
+        function ksNewsSeen(){ try{ return localStorage.getItem('ks-news-seen')||''; }catch(e){ return ''; } }
+        function ksSyncBellDot(){
+            const d=document.getElementById('ks-bell-dot');
+            if(d) d.style.display=(settings.notificationsOn!==false && ksNewsSeen()!==KS_NEWS[0].id)?'block':'none';
+        }
+        function ksRenderNews(){
+            const list=document.getElementById('ks-news-list'); if(!list) return;
+            list.innerHTML=KS_NEWS.map(n=>`<div class="ks-news-card"><div class="text-2xl shrink-0">💡</div><div><div class="text-sm font-extrabold text-slate-900">${n.title}</div><div class="text-xs font-semibold text-slate-500 leading-relaxed">${n.text}</div></div></div>`).join('');
+        }
+        window.ksOpenNotifications=function(){
+            ksRenderNews();
+            document.getElementById('notifications-modal').classList.remove('hidden');
+        };
+        window.ksDismissNews=function(){
+            try{ localStorage.setItem('ks-news-seen',KS_NEWS[0].id); }catch(e){}
+            closeModal('notifications-modal'); ksSyncBellDot();
+        };
+        window.ksOpenProfile=async function(){
+            ksSyncProfileUI();
+            document.getElementById('profile-full-name').textContent=(currentUser&&currentUser.displayName)||settings.profileName||'אורח';
+            document.getElementById('profile-email').textContent=(currentUser&&currentUser.email)||'לא מחובר עם גוגל';
+            document.getElementById('profile-city').textContent=settings.city||'—';
+            document.getElementById('profile-household-code').textContent=householdId||'—';
+            document.getElementById('profile-modal').classList.remove('hidden');
+            const box=document.getElementById('profile-members');
+            if(!currentUser||!householdId){ box.textContent='היכנסו עם גוגל כדי לשתף רשימה עם בן/בת הזוג.'; return; }
+            box.textContent='טוען…';
+            try{
+                const snap=await db.collection('households').doc(householdId).get();
+                const members=(snap.exists&&snap.data().members)||[currentUser.uid];
+                const rows=[];
+                for(const uid of members){
+                    let label=uid===currentUser.uid?((currentUser.displayName||settings.profileName||'אני')+' (אני)'):'בן/בת הזוג';
+                    try{ const u=await db.collection('users').doc(uid).get();
+                        if(u.exists&&(u.data().name||u.data().email)) label=(u.data().name||u.data().email)+(uid===currentUser.uid?' (אני)':'');
+                    }catch(e){}
+                    rows.push(`<div class="flex items-center gap-2.5 bg-[#F8F9FA] rounded-2xl px-4 py-3"><span class="w-8 h-8 rounded-full bg-[#DFF7EC] text-[#0B5C46] flex items-center justify-center font-black text-xs shrink-0">${ksInitials(label)}</span>${label}</div>`);
+                }
+                box.innerHTML=rows.join('')||'רק אתה בינתיים — שתף את הקוד עם בן/בת הזוג.';
+            }catch(e){ box.textContent='לא הצלחנו לטעון את חברי הרשימה.'; }
+        };
+        document.getElementById('profile-photo-input').addEventListener('change', async (e)=>{
+            const file=e.target.files&&e.target.files[0]; if(!file) return;
+            try{ settings.profilePhoto=await compressImageFile(file,256,0.8); saveState(); ksSyncProfileUI(); showToast('התמונה עודכנה'); }
+            catch(err){ showToast('העלאת התמונה נכשלה'); }
+            e.target.value='';
+        });
+        document.getElementById('profile-photo-remove').addEventListener('click',()=>{
+            settings.profilePhoto=''; saveState(); ksSyncProfileUI(); showToast('התמונה הוסרה');
+        });
+        document.getElementById('setting-notif-toggle').addEventListener('click',()=>{
+            settings.notificationsOn=settings.notificationsOn===false?true:false;
+            saveState(); ksSyncProfileUI();
+            showToast(settings.notificationsOn?'התראות מה חדש הופעלו':'התראות מה חדש כובו');
+        });
+        document.getElementById('ks-open-reminder').addEventListener('click',()=>{
+            closeModal('notifications-modal');
+            document.getElementById('reminder-day').value=reminder.day;
+            document.getElementById('reminder-time').value=reminder.time;
+            document.getElementById('reminder-modal').classList.remove('hidden');
+        });
+        // חלונית מה חדש בכניסה אחרי עדכון
+        setTimeout(()=>{
+            ksSyncProfileUI();
+            if(settings.notificationsOn!==false && settings.registered && ksNewsSeen()!==KS_NEWS[0].id){
+                ksOpenNotifications();
+            }
+        },1400);
 
         const fbBtn = document.getElementById('feedback-send-btn');
         if (fbBtn) fbBtn.addEventListener('click', async () => {
