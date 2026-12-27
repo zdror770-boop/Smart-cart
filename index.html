@@ -1113,6 +1113,20 @@
                         נקה פריטים שנאספו
                     </button>
                 </div>
+                <div id="lists-bar" class="bg-white dynamic-card shadow-card border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-extrabold text-slate-800">הרשימות שלי</span>
+                        <div class="flex gap-1.5">
+                            <button id="list-new-btn" type="button" class="text-xs font-extrabold bg-[#071E4A] text-white px-3 py-1.5 rounded-full active:scale-95 transition-all">+ רשימה חדשה</button>
+                            <button id="list-reset-btn" type="button" class="text-xs font-extrabold bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-full active:scale-95 transition-all">↺ איפוס רשימה</button>
+                        </div>
+                    </div>
+                    <div id="lists-chips" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex gap-1.5">
+                        <button id="list-rename-btn" type="button" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full active:scale-95">✎ שינוי שם</button>
+                        <button id="list-delete-btn" type="button" class="text-[11px] font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-full active:scale-95">🗑 מחיקת רשימה</button>
+                    </div>
+                </div>
                 <div id="quick-add-wrap" class="relative">
                     <input id="quick-add-input" type="text" placeholder="הוספה מהירה — הקלד מוצר ולחץ +" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold shadow-card outline-none focus:border-[#071E4A]">
                     <div id="quick-add-results" class="absolute z-20 inset-x-0 top-full mt-1.5 space-y-1"></div>
@@ -1640,6 +1654,37 @@
         let pantry = [];
         let BASE_PRODUCTS = [];
         let shoppingList = [];
+        let shoppingLists = [{ id: 'home', name: 'בית', items: [] }];
+        let activeListId = 'home';
+        function activeList() { return shoppingLists.find(l => l.id === activeListId) || shoppingLists[0]; }
+        function syncActiveList() { const l = activeList(); if (l) l.items = shoppingList; }
+        function normalizeLists(lists, activeId, fallbackItems) {
+            let out = Array.isArray(lists) ? lists.filter(l => l && l.id && l.name).map(l => ({ id: String(l.id), name: String(l.name), items: Array.isArray(l.items) ? l.items : [] })) : [];
+            if (!out.length) out = [{ id: 'home', name: 'בית', items: Array.isArray(fallbackItems) ? fallbackItems : [] }];
+            shoppingLists = out;
+            activeListId = out.some(l => l.id === activeId) ? activeId : out[0].id;
+            shoppingList = activeList().items;
+        }
+        function renderListsBar() {
+            const wrap = document.getElementById('lists-chips'); if (!wrap) return;
+            syncActiveList();
+            wrap.innerHTML = shoppingLists.map(l => {
+                const on = l.id === activeListId;
+                const n = (l.items || []).filter(i => !i.collected).length;
+                return `<button type="button" data-list-id="${l.id}" class="text-xs font-extrabold px-3 py-1.5 rounded-full border active:scale-95 transition-all ${on ? 'bg-[#AEF5C6] text-[#071E4A] border-[#AEF5C6]' : 'bg-white text-slate-600 border-slate-200'}">${l.name.replace(/</g,'&lt;')} · ${n}</button>`;
+            }).join('');
+            wrap.querySelectorAll('[data-list-id]').forEach(b => b.addEventListener('click', () => switchList(b.dataset.listId)));
+            const del = document.getElementById('list-delete-btn');
+            if (del) del.style.opacity = shoppingLists.length <= 1 ? '.4' : '1';
+        }
+        function switchList(id) {
+            if (id === activeListId) return;
+            syncActiveList();
+            activeListId = id;
+            shoppingList = activeList().items;
+            saveState(); renderAll();
+            showToast('עברת לרשימת ' + activeList().name);
+        }
         let reminder = { day: 'חמישי', time: '18:00' };
         let settings = { ...DEFAULT_SETTINGS };
         let BRANCHES = null;
@@ -1779,6 +1824,7 @@
             } else {
                 shoppingList = buildInitialListFromPantry(pantry);
             }
+            normalizeLists(saved && saved.shoppingLists, saved && saved.activeListId, shoppingList);
             reminder = (saved && saved.reminder) || (embedded && embedded.reminder) || { day: 'חמישי', time: '18:00' };
             settings = { ...DEFAULT_SETTINGS, ...((saved && saved.settings) || (embedded && embedded.settings) || {}) };
 
@@ -1794,7 +1840,7 @@
 
         async function saveState() {
             const edits = computeEdits(BASE_PRODUCTS, pantry);
-            const ok = await dbSet('main_state', { edits, shoppingList, reminder, settings });
+            syncActiveList(); const ok = await dbSet('main_state', { edits, shoppingList, shoppingLists, activeListId, reminder, settings });
             const badge = document.getElementById('db-status-badge');
             if (badge) {
                 badge.innerHTML = ok
@@ -2194,6 +2240,7 @@
             }
 
             clearBtn.classList.toggle('hidden', collectedCount === 0);
+            renderListsBar();
             renderPriceCompareBar();
 
             if (total === 0) {
@@ -2728,7 +2775,9 @@
                 settings,
                 reminder,
                 pantry,
-                shoppingList
+                shoppingList,
+                shoppingLists,
+                activeListId
             };
             triggerDownload('smart-cart-backup.json', JSON.stringify(payload, null, 2), 'application/json');
             showToast('קובץ גיבוי JSON ירד בהצלחה!');
@@ -2744,7 +2793,7 @@
                     const data = JSON.parse(ev.target.result);
                     if (!Array.isArray(data.pantry)) throw new Error('פורמט לא תקין');
                     pantry = data.pantry;
-                    shoppingList = Array.isArray(data.shoppingList) ? data.shoppingList : [];
+                    normalizeLists(data.shoppingLists, data.activeListId, Array.isArray(data.shoppingList) ? data.shoppingList : []);
                     reminder = data.reminder || { day: 'חמישי', time: '18:00' };
                     settings = { ...DEFAULT_SETTINGS, ...(data.settings || {}) };
                     applyDesignSettings();
@@ -2767,7 +2816,9 @@
                 settings,
                 reminder,
                 pantry,
-                shoppingList
+                shoppingList,
+                shoppingLists,
+                activeListId
             }).replace(/<\/script>/gi, '<\\/script>');
 
             const cloneDoc = document.documentElement.cloneNode(true);
@@ -2788,6 +2839,36 @@
             btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
+        document.getElementById('list-reset-btn').addEventListener('click', () => {
+            if (!shoppingList.length) { showToast('הרשימה כבר ריקה'); return; }
+            if (!confirm('לאפס את רשימת "' + activeList().name + '"? כל הפריטים יימחקו ותתחיל רשימה חדשה.')) return;
+            shoppingList = []; syncActiveList(); saveState(); renderAll();
+            showToast('הרשימה אופסה — אפשר להתחיל מחדש');
+        });
+        document.getElementById('list-new-btn').addEventListener('click', () => {
+            const name = (prompt('שם הרשימה החדשה (למשל: כולל, אירוע):') || '').trim();
+            if (!name) return;
+            syncActiveList();
+            const id = 'l_' + Date.now();
+            shoppingLists.push({ id, name, items: [] });
+            activeListId = id; shoppingList = [];
+            saveState(); renderAll();
+            showToast('נוצרה רשימת ' + name);
+        });
+        document.getElementById('list-rename-btn').addEventListener('click', () => {
+            const name = (prompt('שם חדש לרשימה:', activeList().name) || '').trim();
+            if (!name) return;
+            activeList().name = name; saveState(); renderAll();
+        });
+        document.getElementById('list-delete-btn').addEventListener('click', () => {
+            if (shoppingLists.length <= 1) { showToast('חייבת להישאר רשימה אחת לפחות'); return; }
+            if (!confirm('למחוק את רשימת "' + activeList().name + '" על כל פריטיה?')) return;
+            shoppingLists = shoppingLists.filter(l => l.id !== activeListId);
+            activeListId = shoppingLists[0].id;
+            shoppingList = activeList().items;
+            saveState(); renderAll();
+            showToast('הרשימה נמחקה');
+        });
         document.getElementById('clear-collected-btn').addEventListener('click', () => {
             const count = shoppingList.filter(i => i.collected).length;
             shoppingList = shoppingList.filter(i => !i.collected);
@@ -2958,8 +3039,11 @@
         function setStatus(text) { const el = statusEl(); if (el) el.textContent = text; }
 
         function statePayload() {
+            syncActiveList();
             return {
                 shoppingList: shoppingList,
+                shoppingLists: shoppingLists,
+                activeListId: activeListId,
                 edits: computeEdits(BASE_PRODUCTS, pantry),
                 settings: settings,
                 reminder: reminder,
@@ -2971,7 +3055,7 @@
         async function pushState() {
             if (!currentUser || !householdId || applyingRemote) return;
             const payload = statePayload();
-            const hash = JSON.stringify([payload.shoppingList, payload.edits, payload.settings]);
+            const hash = JSON.stringify([payload.shoppingLists, payload.activeListId, payload.edits, payload.settings]);
             if (hash === lastPushedHash) return;
             lastPushedHash = hash;
             try {
@@ -2985,11 +3069,12 @@
             lastRemoteAt = data.updatedAt;
             applyingRemote = true;
             try {
-                if (Array.isArray(data.shoppingList)) shoppingList = data.shoppingList;
+                if (Array.isArray(data.shoppingLists) && data.shoppingLists.length) normalizeLists(data.shoppingLists, data.activeListId, data.shoppingList);
+                else if (Array.isArray(data.shoppingList)) { shoppingList = data.shoppingList; syncActiveList(); }
                 if (data.edits && BASE_PRODUCTS.length) pantry = applyEdits(BASE_PRODUCTS, data.edits);
                 if (data.settings) settings = { ...settings, ...data.settings };
                 if (data.reminder) reminder = data.reminder;
-                lastPushedHash = JSON.stringify([shoppingList, computeEdits(BASE_PRODUCTS, pantry), settings]);
+                lastPushedHash = JSON.stringify([shoppingLists, activeListId, computeEdits(BASE_PRODUCTS, pantry), settings]);
                 if (typeof renderShoppingList === 'function') renderShoppingList();
                 if (typeof renderPantry === 'function') renderPantry();
                 if (typeof renderHome === 'function') renderHome();
