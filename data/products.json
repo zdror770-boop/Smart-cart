@@ -1483,6 +1483,286 @@
     "rami": 11
    },
    "missing": false
+  },
+  {
+   "id": "p108",
+   "name": "כפות חד־פעמיות",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p108.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p109",
+   "name": "כפיות חד־פעמיות",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p109.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p110",
+   "name": "סמרטוטי מטבח",
+   "category": "cleaning",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p110.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p111",
+   "name": "קופסאות אחסון עגולות קטנות",
+   "category": "cleaning",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p111.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p112",
+   "name": "כוסות חד־פעמיות",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p112.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p113",
+   "name": "כוסות שתייה חמה",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p113.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p114",
+   "name": "מפיות",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p114.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p115",
+   "name": "נייר כסף",
+   "category": "pantry",
+   "desc": "גליל",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p115.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p116",
+   "name": "ניילון נצמד",
+   "category": "pantry",
+   "desc": "גליל",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p116.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p117",
+   "name": "צלחות חד־פעמיות גדולות",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p117.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p118",
+   "name": "צלחות חד־פעמיות עמוקות",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p118.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p119",
+   "name": "קופסאות אחסון מרובעות",
+   "category": "cleaning",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p119.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p120",
+   "name": "קופסאות אחסון עגולות גדולות",
+   "category": "cleaning",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p120.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p121",
+   "name": "שקיות אוכל",
+   "category": "cleaning",
+   "desc": "חבילה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p121.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p122",
+   "name": "תבניות אינגליש קייק",
+   "category": "pantry",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p122.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p123",
+   "name": "תבניות מרובעות",
+   "category": "pantry",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p123.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p124",
+   "name": "תבניות עגולות",
+   "category": "pantry",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p124.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p125",
+   "name": "סמרטוט רצפה",
+   "category": "cleaning",
+   "desc": "יחידה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p125.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p126",
+   "name": "סקוץ׳ים",
+   "category": "cleaning",
+   "desc": "מארז",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p126.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p127",
+   "name": "שקיות זבל",
+   "category": "cleaning",
+   "desc": "גליל",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p127.svg",
+   "prices": {
+    "yesh": 9.9,
+    "osher": 9.9,
+    "rami": 9.9
+   },
+   "missing": false
   }
  ]
 }
