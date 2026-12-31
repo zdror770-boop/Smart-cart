@@ -631,20 +631,6 @@
    "missing": false
   },
   {
-   "id": "p47",
-   "name": "מרכך כביסה",
-   "category": "cleaning",
-   "desc": "בקבוק 1 ליטר",
-   "unitPriceLabel": "ליח׳",
-   "image": "assets/products/kal-sal-product-images/p47.png",
-   "prices": {
-    "yesh": 14.5,
-    "osher": 14.5,
-    "rami": 14.5
-   },
-   "missing": false
-  },
-  {
    "id": "p48",
    "name": "תפוחים",
    "category": "produce",
@@ -1415,20 +1401,6 @@
    "missing": false
   },
   {
-   "id": "p99",
-   "name": "אקונומיקה",
-   "category": "cleaning",
-   "desc": "בקבוק",
-   "unitPriceLabel": "ליח׳",
-   "image": "assets/products/kal-sal-product-images/p99.svg",
-   "prices": {
-    "yesh": 12,
-    "osher": 12,
-    "rami": 12
-   },
-   "missing": false
-  },
-  {
    "id": "p100",
    "name": "נייר טואלט",
    "category": "cleaning",
@@ -1761,6 +1733,90 @@
     "yesh": 9.9,
     "osher": 9.9,
     "rami": 9.9
+   },
+   "missing": false
+  },
+  {
+   "id": "p128",
+   "name": "שוגי תלמה",
+   "category": "pantry",
+   "desc": "קופסה",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p128.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
+  },
+  {
+   "id": "p129",
+   "name": "סוכר חום דמררה סוגת",
+   "category": "pantry",
+   "desc": "צנצנת",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p129.svg",
+   "prices": {
+    "yesh": 12,
+    "osher": 12,
+    "rami": 12
+   },
+   "missing": false
+  },
+  {
+   "id": "p130",
+   "name": "תה ירוק נענע ויסוצקי",
+   "category": "coffee",
+   "desc": "קופסת שקיקים",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p130.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
+   },
+   "missing": false
+  },
+  {
+   "id": "p131",
+   "name": "מרכך כביסה בדין אקסטרה",
+   "category": "cleaning",
+   "desc": "בקבוק",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p131.svg",
+   "prices": {
+    "yesh": 18,
+    "osher": 18,
+    "rami": 18
+   },
+   "missing": false
+  },
+  {
+   "id": "p132",
+   "name": "סנו קליר",
+   "category": "cleaning",
+   "desc": "תרסיס",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p132.svg",
+   "prices": {
+    "yesh": 15,
+    "osher": 15,
+    "rami": 15
+   },
+   "missing": false
+  },
+  {
+   "id": "p133",
+   "name": "סנו ז'אוול קצף ניקוי אקונומיקה לימון",
+   "category": "cleaning",
+   "desc": "תרסיס",
+   "unitPriceLabel": "ליח׳",
+   "image": "assets/products/kal-sal-product-images/p133.svg",
+   "prices": {
+    "yesh": 16,
+    "osher": 16,
+    "rami": 16
    },
    "missing": false
   }
